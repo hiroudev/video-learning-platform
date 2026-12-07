@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学習者ID – MANABI</title><link rel="stylesheet" href="../../../app/static/css/app.css"></head>
+<body>
+
+<header class="site-header"><div class="inner">
+<a class="brand" href="index.html"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5l7-3 7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9z" fill="none"/><path d="M10 9.5l4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none"/></svg></span><span>MANABI <small>社内動画学習</small></span></a>
+<nav class="nav" aria-label="メイン"><a href="index.html" >学習一覧</a><a href="my.html" >自分の学習</a></nav>
+<form class="search" role="search" action="search.html"><label class="sr-only" for="q">検索</label><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="タイトル・字幕から検索" value=""></form>
+<div class="header-tools"><div class="lang-switch" role="group" aria-label="表示言語"><a href="#" aria-current="true">日本語</a><a href="#" lang="zh-CN">简体中文</a></div>
+<a class="learner-chip is-anon" href="id.html"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>学習者IDを設定</a></div>
+</div></header>
+<main class="page">
+<div class="panel id-card stack"><h1 style="font-size:22px">学習者IDを設定</h1>
+<p class="small">社員番号を入力すると、別の端末でも同じ進捗を見られます。</p>
+<div class="field"><label for="lid">学習者ID（社員番号）</label><input id="lid" type="text" autocomplete="off" placeholder="例: A12345"></div>
+<div class="field"><label for="dn">氏名</label><input id="dn" type="text" placeholder="例: 山田 太郎" required></div>
+<button class="btn btn-primary">このIDで学習する</button><a class="btn btn-ghost" href="index.html">IDなしで視聴する（進捗は保存されません）</a>
+<div class="callout">これは本人確認ではありません。進捗は自己学習の目安にだけ使われ、評価には使われません。保存するのは視聴位置と完了日時だけです。</div></div>
+</main>
+<footer class="site-footer"><div class="inner"><span>MANABI 社内動画学習</span><span>進捗は自己学習の目安です · <a href="admin-videos.html">管理</a></span></div></footer>
+</body></html>

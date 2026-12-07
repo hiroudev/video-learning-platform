@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "wide/_cards.html" import card, hcard with context %}{% from "_macros.html" import thumb, vtitle with context %}
+{% block title %}{{ t("home.title") }}{% endblock %}
+{% block page_class %} w-page{% endblock %}
+{% block main %}
+{% include "_onboarding.html" %}
+{% if continuing %}<section class="w-section" aria-labelledby="cont-h">
+<div class="w-head"><h2 id="cont-h">{{ t("home.resume") }}</h2>{% if continuing|length > 1 %}<a class="w-more" href="{{ url_for('public.my') }}">{{ t("nav.my") }} ›</a>{% endif %}</div>
+<div class="w-continue">{% for it in continuing %}{% set v = it.video %}
+<a class="w-cont" href="{{ url_for('public.watch', video_id=v.id) }}"><div class="w-cont-thumb">{{ thumb(v) }}<span class="w-play">{{ icon("play") }}</span></div>
+<div class="w-cont-body"><div class="tiny muted w-clip">{% if it.series %}{{ (loc(it.series, "title"))|ja }} · {{ t("series.episode_no", n=v.episode_no) }}{% else %}{{ t("card.single") }}{% endif %}</div>
+<div class="w-cont-title">{{ (loc(v, "subtitle") or loc(v, "title"))|ja }}</div>
+<div class="bar"><span style="width:{{ (it.state.ratio * 100)|round|int }}%"></span></div>
+<div class="tiny muted">{{ t("home.remaining", m=((v.duration - it.state.position) / 60)|round(0, 'ceil')|int) }}</div></div></a>{% endfor %}</div>
+</section>{% endif %}
+{% if picks %}<section class="w-section" aria-labelledby="picks-h">
+<div class="w-head"><h2 id="picks-h">{{ icon("pin", "icon icon-sm") }}{{ t("home.picks") }}</h2><span class="tiny muted">{{ t("home.picks_note") }}</span></div>
+<div class="w-picks{% if picks|length == 1 %} is-one{% endif %}">{% for p in picks %}{{ hcard(p.card, loc(p.rec, "audience"), loc(p.rec, "reason")) }}{% endfor %}</div>
+</section>{% endif %}
+{% if popular %}<section class="w-section" aria-labelledby="popular-h">
+<div class="w-head"><h2 id="popular-h">{{ icon("trend", "icon icon-sm") }}{{ t("home.popular") }}</h2><span class="tiny muted">{{ t("home.popular_note") }}</span></div>
+<div class="w-grid">{% for c in popular %}{{ card(c) }}{% endfor %}</div>
+</section>{% endif %}
+<section class="w-section" aria-labelledby="all-h">
+<div class="w-head"><h2 id="all-h">{{ t("home.title") }}</h2>
+<div class="chips" role="group" aria-label="{{ t('home.filter') }}">
+{% for k, label in [("all", t("home.all")), ("series", t("home.series")), ("single", t("home.single"))] %}
+<a class="chip" href="{{ url_for('public.index', kind=k) if k != 'all' else url_for('public.index') }}" {% if kind == k %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+</div></div>
+{% if not cards %}<div class="empty">{{ t("home.empty") }}</div>{% endif %}
+<div class="w-grid">{% for c in cards %}{{ card(c) }}{% endfor %}</div>
+</section>
+{% endblock %}

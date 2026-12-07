@@ -1,0 +1,19 @@
+{% extends "_admin.html" %}{% block main %}
+<nav class="breadcrumb"><a href="admin-videos.html">動画</a> › sec-03</nav>
+<div class="page-head"><div><h1>パスワードと多要素認証の考え方</h1><p class="small muted">sec-03 · build 20261128-1 · 取り込み 2026/11/28 14:02 · 最終更新 佐藤 2026/12/01</p></div>
+<div class="row"><span class="badge badge-draft">下書き</span><a class="btn" href="#">プレビュー</a><button class="btn btn-primary">保存</button></div></div>
+<div class="tabs" role="tablist" style="margin-top:0;margin-bottom:20px"><button role="tab" aria-selected="true">基本情報</button><button role="tab" aria-selected="false">字幕</button><button role="tab" aria-selected="false">補足教材</button><button role="tab" aria-selected="false">公開設定</button></div>
+<div class="panel"><div class="form-grid">
+<div class="field"><label>タイトル（日本語）<span class="hint">制作側の値。ここで変えると再取り込みで上書きされません</span></label><input type="text" value="パスワードと多要素認証の考え方"></div>
+<div class="field"><label>タイトル（简体中文）<span class="hint">任意。なければ日本語を表示</span></label><input type="text" value="密码与多因素认证的思路" lang="zh-CN"></div>
+<div class="field full"><label>概要（日本語）</label><textarea>強いパスワードの条件と、多要素認証が「なぜ」効くのかを、よくある攻撃の例で説明します。</textarea></div>
+<div class="field"><label>シリーズ</label><select><option>セキュリティ基礎</option></select></div><div class="field"><label>回番号</label><input type="number" value="3"></div>
+<div class="field"><label>対象者（日本語）</label><input type="text" value="全社員"></div><div class="field"><label>字幕の種類</label><select><option>発話（字幕・文字起こし・検索に使う）</option><option>テロップ（字幕に使わない）</option></select></div>
+<div class="field full"><label>注記（1行に1件）</label><textarea>登場する会社名・人物・数値は説明のための架空のものです。</textarea></div>
+<div class="field full"><label>編集者名 <span class="hint">（自己申告・更新履歴に残ります）</span></label><input type="text" value="佐藤"></div>
+</div></div>
+<div class="panel" style="margin-top:20px"><h2 style="font-size:16px;margin-bottom:12px">字幕</h2>
+<div class="table-wrap"><table><thead><tr><th>言語</th><th>由来</th><th>状態</th><th>キュー数</th><th></th></tr></thead><tbody>
+<tr><td>日本語</td><td>自動生成（manifest）</td><td><span class="status-ok">OK</span></td><td class="num">92</td><td><a class="btn btn-sm" href="#">VTT を取得</a></td></tr>
+<tr><td>简体中文</td><td>制作側の翻訳</td><td><span class="badge badge-update">要確認：動画の尺が変わりました</span></td><td class="num">92</td><td class="row"><label class="btn btn-sm">VTT を差し替え<input type="file" class="sr-only"></label><button class="btn btn-sm">確認済みにする</button></td></tr></tbody></table></div></div>
+{% endblock %}

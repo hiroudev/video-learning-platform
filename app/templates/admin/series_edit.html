@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}{% from "admin/_materials.html" import materials_panel %}
+{% block title %}{{ s.title_ja }}{% endblock %}
+{% block main %}
+<nav class="breadcrumb"><a href="{{ url_for('admin.series_list') }}">シリーズ</a> › {{ s.id }}</nav>
+<div class="page-head"><div><h1>{{ s.title_ja }}</h1><p class="small muted">{{ s.id }} · 最終更新 {{ s.updated_by }} {{ s.updated_at[:16]|replace("T", " ") }}</p></div>
+<div class="row">{% if s.is_published %}<span class="badge badge-done">公開</span>{% else %}<span class="badge badge-draft">下書き</span>{% endif %}
+<form method="post" action="{{ url_for('admin.series_publish', series_id=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="value" value="{{ 0 if s.is_published else 1 }}"><input type="hidden" name="next" value="{{ request.path }}">
+<button class="btn {{ '' if s.is_published else 'btn-primary' }}">{{ "非公開にする" if s.is_published else "公開する" }}</button></form></div></div>
+<form method="post" class="panel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form-grid">
+<div class="field"><label for="title_ja">シリーズ名（日本語）</label><input id="title_ja" name="title_ja" type="text" value="{{ s.title_ja }}" required maxlength="200"></div>
+<div class="field"><label for="title_zh">シリーズ名（简体中文）</label><input id="title_zh" name="title_zh" type="text" value="{{ s.title_zh }}" lang="zh-CN" maxlength="200"></div>
+<div class="field"><label for="summary_ja">概要（日本語）</label><textarea id="summary_ja" name="summary_ja" maxlength="600">{{ s.summary_ja }}</textarea></div>
+<div class="field"><label for="summary_zh">概要（简体中文）</label><textarea id="summary_zh" name="summary_zh" lang="zh-CN" maxlength="600">{{ s.summary_zh }}</textarea></div>
+<div class="field"><label for="audience_ja">対象者（日本語）<span class="hint">空なら第1回の対象者を表示</span></label><input id="audience_ja" name="audience_ja" type="text" value="{{ s.audience_ja }}" maxlength="200"></div>
+<div class="field"><label for="audience_zh">対象者（简体中文）</label><input id="audience_zh" name="audience_zh" type="text" value="{{ s.audience_zh }}" lang="zh-CN" maxlength="200"></div>
+<div class="field"><label for="total">全回数</label><input id="total" name="total_episodes" type="number" min="1" value="{{ s.total_episodes or '' }}"></div>
+<div class="field"><label for="editor">編集者名</label><input id="editor" name="editor" type="text" value="{{ admin_editor() }}" maxlength="40" required></div>
+<div class="full"><button class="btn btn-primary">保存</button></div></div></form>
+<div class="panel" style="margin-top:20px"><h2 style="font-size:16px;margin-bottom:12px">各回</h2><div class="table-wrap"><table><thead><tr><th>回</th><th>動画</th><th>公開状態</th></tr></thead><tbody>
+{% for v in videos %}<tr><td class="num">{{ v.episode_no }}</td><td><a href="{{ url_for('admin.video_edit', video_id=v.id) }}">{{ v.title_ja }} {{ v.subtitle_ja }}</a></td><td>{% if v.is_published %}<span class="badge badge-done">公開</span>{% else %}<span class="badge badge-draft">下書き</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{{ materials_panel(materials, "series", s.id) }}
+{% endblock %}

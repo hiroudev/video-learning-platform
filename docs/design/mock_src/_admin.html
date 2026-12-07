@@ -1,0 +1,7 @@
+{% from "_icons.html" import icon, thumb %}<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }} – MANABI 管理</title><link rel="stylesheet" href="../../../app/static/css/app.css"></head>
+<body><div class="admin-bar"><div class="inner"><strong>MANABI 管理</strong>
+<a href="admin-videos.html" {% if nav=="videos" %}aria-current="page"{% endif %}>動画</a><a href="#">シリーズ</a><a href="#">補足教材</a><a href="admin-voices.html" {% if nav=="voices" %}aria-current="page"{% endif %}>学習者の声 <span class="badge badge-update" style="padding:0 6px">5</span></a><a href="admin-reco.html" {% if nav=="reco" %}aria-current="page"{% endif %}>おすすめ</a><a href="admin-ingest.html" {% if nav=="ingest" %}aria-current="page"{% endif %}>取り込み結果</a><a href="#">書き出し・読み込み</a>
+<span class="spacer"></span><span class="small" style="color:#9ca3af">編集者: 佐藤</span><a href="#">サイトを見る</a><a href="#">ログアウト</a></div></div>
+<main class="page admin-page">{% block main %}{% endblock %}</main></body></html>

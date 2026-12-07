@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}{% block title %}ログイン{% endblock %}
+{% block main %}
+<form class="panel id-card stack" method="post" action="{{ url_for('admin.login') }}">
+<h1 style="font-size:22px">管理画面にログイン</h1>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ next }}">
+<div class="field"><label for="pw">共通パスワード</label><input id="pw" name="password" type="password" autocomplete="current-password" required {% if error %}aria-invalid="true" aria-describedby="pw-err"{% endif %}>
+{% if error %}<span class="error-text" id="pw-err">{{ error }}</span>{% endif %}</div>
+<div class="field"><label for="ed">編集者名 <span class="hint">（自己申告。更新者として記録されます）</span></label><input id="ed" name="editor" type="text" maxlength="40" required></div>
+<button class="btn btn-primary">ログイン</button>
+</form>{% endblock %}

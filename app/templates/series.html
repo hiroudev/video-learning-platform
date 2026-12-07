@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "_macros.html" import thumb, state_label with context %}
+{% block title %}{{ loc(s, "title") }}{% endblock %}
+{% block main %}
+<nav class="breadcrumb"><a href="{{ url_for('public.index') }}">{{ t("nav.home") }}</a> › {{ (loc(s, "title"))|ja }}</nav>
+<section class="series-hero"><div class="stack">
+<div class="row" style="gap:6px"><span class="badge badge-series">{{ t("card.series") }} · {{ t("card.episodes", n=s.total_episodes or rows|length) }}</span></div>
+<h1>{{ (loc(s, "title"))|ja }}</h1>
+{% if loc(s, "summary") %}<p>{{ (loc(s, "summary"))|ja }}</p>{% endif %}
+<div class="facts">{% set aud = loc(s, "audience") or loc(rows[0].video, "audience") %}{% if aud %}<span>{{ t("series.facts_audience") }} <b>{{ aud }}</b></span>{% endif %}
+<span>{{ t("series.facts_total") }} <b>{{ t("card.minutes", m=total_minutes) }}</b></span><span>{{ t("series.facts_updated") }} <b>{{ last_update[:10]|replace("-", "/") }}</b></span></div>
+{% if learner() %}<div><div class="row small" style="justify-content:space-between;max-width:420px"><span>{{ t("card.series_done", d=done, n=rows|length) }}</span><span class="muted">{{ (done / rows|length * 100)|round|int }}%</span></div>
+<div class="bar" style="max-width:420px;margin-top:6px"><span style="width:{{ (done / rows|length * 100)|round|int }}%"></span></div></div>{% endif %}
+<div class="row">{% if next_ep %}<a class="btn btn-primary" href="{{ url_for('public.watch', video_id=next_ep.id) }}">{{ icon("play", "icon icon-sm") }}{% if any_started %}{{ t("series.continue", n=next_ep.episode_no) }}{% else %}{{ t("series.start") }}{% endif %}</a>{% endif %}
+{% if materials %}<a class="btn" href="#materials">{{ icon("doc", "icon icon-sm") }}{{ t("series.materials") }}（{{ materials|length }}）</a>{% endif %}</div>
+</div>{{ thumb(rows[0].video) }}</section>
+<section class="section"><div class="section-head"><h2>{{ t("series.episodes") }}</h2><span class="muted small">{{ t("series.click") }}</span></div>
+<div class="episodes">{% for r in rows %}{% set e = r.video %}
+<a class="episode" href="{{ url_for('public.watch', video_id=e.id) }}"><span class="no">{{ "%02d"|format(e.episode_no or loop.index) }}</span><div class="ep-thumb">{{ thumb(e) }}</div>
+<div><div class="ep-title">{{ (loc(e, "subtitle") or loc(e, "title"))|ja }}</div>{% if loc(e, "subtitle") %}<div class="ep-sub">{{ (loc(e, "title"))|ja }}</div>{% endif %}</div>
+<span class="time">{{ fmt_time(e.duration) }}</span><span class="state-cell">{{ state_label(r.state) }}</span></a>{% endfor %}
+</div></section>
+{% if materials %}<section class="section" id="materials"><div class="section-head"><h2>{{ t("series.materials") }}</h2></div>
+{% for m in materials %}<div class="material"><span class="doc">{{ icon("doc") }}</span><div style="flex:1"><div style="font-weight:600">{{ (loc(m.row, "title"))|ja }}</div></div>
+<a class="btn btn-sm" href="{{ m.url }}" target="_blank" rel="noopener noreferrer">{{ t("watch.open_tab") }}</a></div>{% endfor %}</section>{% endif %}
+{% endblock %}

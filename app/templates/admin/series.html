@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}{% block title %}シリーズ{% endblock %}
+{% block main %}
+<div class="page-head"><div><h1>シリーズ</h1><p class="small muted">シリーズは取り込み時に publish.json から作られます。一覧に出すにはシリーズと各回の両方を公開してください。</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>並び</th><th>シリーズ</th><th>回（公開 / 取り込み済み / 全回）</th><th>公開状態</th><th>最終更新</th><th></th></tr></thead><tbody>
+{% for s in rows %}<tr>
+<td><span class="order-btns">{% for d, label in [("up", "↑"), ("down", "↓")] %}<form method="post" action="{{ url_for('admin.series_move', series_id=s.id) }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="{{ d }}"><button aria-label="{{ s.id }} を{{ '上' if d == 'up' else '下' }}へ">{{ label }}</button></form>{% endfor %}</span></td>
+<td><div style="font-weight:600">{{ s.title_ja }}</div><div class="tiny muted">{{ s.id }}{% if s.title_zh %} · <span lang="zh-CN">{{ s.title_zh }}</span>{% endif %}</div></td>
+<td class="num">{{ s.n_pub }} / {{ s.n }} / {{ s.total_episodes or "未定" }}</td>
+<td>{% if s.is_published %}<span class="badge badge-done">公開</span>{% else %}<span class="badge badge-draft">下書き</span>{% endif %}</td>
+<td class="tiny">{{ s.updated_at[:16]|replace("T", " ") }} {{ s.updated_by }}</td>
+<td><a class="btn btn-sm" href="{{ url_for('admin.series_edit', series_id=s.id) }}">編集</a></td></tr>{% else %}<tr><td colspan="6" class="muted">シリーズはまだありません。</td></tr>{% endfor %}
+</tbody></table></div>{% endblock %}

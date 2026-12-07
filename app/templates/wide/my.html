@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_macros.html" import thumb, vtitle with context %}
+{% block title %}{{ t("my.title") }}{% endblock %}
+{% block page_class %} w-page{% endblock %}
+{% block main %}{% set lr = learner() %}
+<div class="w-pagehead"><div><h1>{{ t("my.title") }}</h1>
+{% if lr %}<p class="muted small">{{ t("my.recorded_as", id=lr.id) }}{% if lr.name %}（{{ lr.name }}）{% endif %} · <a href="{{ url_for('public.learner', next=request.full_path) }}">{{ t("my.switch") }}</a></p>{% endif %}</div>
+{% if lr %}<dl class="w-stats"><div><dt>{{ t("my.completed") }}</dt><dd>{{ stats.done }}</dd></div><div><dt>{{ t("my.in_progress") }}</dt><dd>{{ stats.progress }}</dd></div><div><dt>{{ t("my.watch_time") }}</dt><dd>{{ t("my.minutes", m=stats.minutes) }}</dd></div></dl>{% endif %}</div>
+{% if not lr %}<div class="panel empty"><p>{{ t("my.anon") }}</p><p style="margin-top:12px"><a class="btn btn-primary" href="{{ url_for('public.learner', next=request.full_path) }}">{{ t("learner.set") }}</a></p></div>
+{% else %}
+<div class="chips" style="margin-bottom:16px"><a class="chip" href="{{ url_for('public.my', tab='progress') }}" {% if tab != 'done' %}aria-current="true"{% endif %}>{{ t("my.tab_progress") }}（{{ stats.progress }}）</a><a class="chip" href="{{ url_for('public.my', tab='done') }}" {% if tab == 'done' %}aria-current="true"{% endif %}>{{ t("my.tab_done") }}（{{ stats.done }}）</a></div>
+{% if not items %}<div class="w-empty"><p>{{ t("my.empty_done") if tab == "done" else t("my.empty_progress") }}</p><a class="btn btn-primary" href="{{ url_for('public.index') }}">{{ t("wide.browse") }}</a></div>{% endif %}
+<div class="w-continue">{% for it in items %}{% set v = it.video %}
+<div class="w-cont"><a class="w-cont-thumb" href="{{ url_for('public.watch', video_id=v.id) }}" tabindex="-1" aria-hidden="true">{{ thumb(v) }}<span class="w-play">{{ icon("play") }}</span></a>
+<div class="w-cont-body"><div class="tiny muted w-clip">{% if it.series %}{{ (loc(it.series, "title"))|ja }} · {{ t("series.episode_no", n=v.episode_no) }}{% else %}{{ t("card.single") }}{% endif %}</div>
+<a class="w-cont-title" href="{{ url_for('public.watch', video_id=v.id) }}">{{ (loc(v, "subtitle") or loc(v, "title"))|ja }}</a>
+<div class="bar{% if it.state.state == 'done' %} is-done{% endif %}"><span style="width:{{ (it.state.ratio * 100)|round|int }}%"></span></div>
+<div class="w-cont-foot"><span class="tiny muted">{% if it.state.state == "done" %}{{ t("my.completed_on", d=it.progress.completed_at[:10]|replace("-", "/")) }}{% else %}{{ t("home.watched_until", t=fmt_time(it.state.position)) }}{% endif %}</span>
+{% if it.state.updated %}<span class="badge badge-update">{{ t("card.updated") }}</span>{% endif %}
+<form method="post" action="{{ url_for('public.my_reset') }}" data-confirm="{{ t('my.reset_confirm') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="video_id" value="{{ v.id }}"><input type="hidden" name="tab" value="{{ tab }}"><button class="w-link-btn">{{ t("my.reset") }}</button></form></div></div></div>
+{% endfor %}</div>
+<details class="w-manage"><summary>{{ t("wide.manage") }}</summary><div class="row" style="margin-top:12px;gap:12px">
+<form method="post" action="{{ url_for('public.learner_clear') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm">{{ t("my.sign_out") }}</button></form>
+<form method="post" action="{{ url_for('public.my_reset') }}" data-confirm="{{ t('my.reset_all_confirm') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-danger">{{ t("my.reset_all") }}</button></form></div></details>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/confirm.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}{% block title %}おすすめ{% endblock %}
+{% block main %}
+<div class="page-head"><div><h1>おすすめ（まず見てほしい）</h1><p class="small muted">トップの「まず見てほしい」に、表示期限内の上位3件が出ます。対象と時期、理由を添えると伝わりやすくなります。</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>並び</th><th>シリーズ・動画</th><th>対象と時期</th><th>理由（学習者に表示）</th><th>表示期限</th><th></th></tr></thead><tbody>
+{% for r in rows %}{% set key = r.target_type ~ ":" ~ r.target_id %}<tr {% if r.until and r.until < today %}class="muted"{% endif %}>
+<td><span class="order-btns">{% for d, label in [("up", "↑"), ("down", "↓")] %}<form method="post" action="{{ url_for('voices.reco_move', rid=r.id) }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="{{ d }}"><button aria-label="{{ '上' if d == 'up' else '下' }}へ">{{ label }}</button></form>{% endfor %}</span></td>
+<td class="small"><b>{{ names.get(key, r.target_id) }}</b><div class="tiny muted">{{ "シリーズ" if r.target_type == "series" else "動画" }}{% if loop.index > 3 %} · トップには出ません（4件目以降）{% endif %}</div></td>
+<td class="small">{{ r.audience_ja }}{% if r.audience_zh %}<div class="tiny muted" lang="zh-CN">{{ r.audience_zh }}</div>{% endif %}</td>
+<td class="small">{{ r.reason_ja }}{% if r.reason_zh %}<div class="tiny muted" lang="zh-CN">{{ r.reason_zh }}</div>{% endif %}</td>
+<td class="tiny num">{{ r.until or "なし" }}{% if r.until and r.until < today %}<div>期限切れ</div>{% endif %}</td>
+<td><span class="row" style="gap:6px"><a class="btn btn-sm" href="{{ url_for('voices.reco', edit=r.id) }}">編集</a><form method="post" action="{{ url_for('voices.reco_delete', rid=r.id) }}" data-confirm="このおすすめを削除しますか？"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-ghost btn-danger">削除</button></form></span></td></tr>
+{% else %}<tr><td colspan="6" class="muted">まだおすすめはありません。</td></tr>{% endfor %}</tbody></table></div>
+<form method="post" class="panel" style="margin-top:20px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
+<h2 style="font-size:16px;margin-bottom:12px">{{ "おすすめを編集" if edit else "おすすめを追加" }}</h2>
+<div class="form-grid">
+<label class="field full">シリーズ・動画<select name="target" required>{% set cur = (edit.target_type ~ ":" ~ edit.target_id) if edit else "" %}
+<optgroup label="シリーズ">{% for s in series %}<option value="series:{{ s.id }}" {% if cur == "series:" ~ s.id %}selected{% endif %}>{{ s.title_ja }}</option>{% endfor %}</optgroup>
+<optgroup label="動画">{% for v in videos %}<option value="video:{{ v.id }}" {% if cur == "video:" ~ v.id %}selected{% endif %}>{% if v.series_title %}{{ v.series_title }} 第{{ v.episode_no }}回 {% endif %}{{ v.subtitle_ja or v.title_ja }}</option>{% endfor %}</optgroup></select></label>
+<label class="field">対象と時期（日本語）<span class="hint">例：新入社員・着任1か月以内に</span><input type="text" name="audience_ja" maxlength="80" value="{{ edit.audience_ja if edit else '' }}"></label>
+<label class="field">対象と時期（简体中文）<input type="text" name="audience_zh" maxlength="80" lang="zh-CN" value="{{ edit.audience_zh if edit else '' }}"></label>
+<label class="field">理由（日本語）<span class="hint">学習者に表示されます。1〜2文で</span><textarea name="reason_ja" maxlength="200" rows="2">{{ edit.reason_ja if edit else '' }}</textarea></label>
+<label class="field">理由（简体中文）<textarea name="reason_zh" maxlength="200" rows="2" lang="zh-CN">{{ edit.reason_zh if edit else '' }}</textarea></label>
+<label class="field">表示期限<span class="hint">空なら期限なし</span><input type="date" name="until" value="{{ edit.until if edit and edit.until else '' }}"></label>
+<div class="full row" style="gap:10px"><button class="btn btn-primary">{{ "保存" if edit else "追加" }}</button>{% if edit %}<a class="btn btn-ghost" href="{{ url_for('voices.reco') }}">やめる</a>{% endif %}</div></div></form>
+{% endblock %}

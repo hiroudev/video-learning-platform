@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}{% block title %}学習者の声{% endblock %}
+{% block main %}
+{% set kind_label = {"good": "よかった", "better": "こうだと助かる", "wrong": "間違いかも"} %}
+{% set kind_icon = {"good": "heart", "better": "bulb", "wrong": "flag"} %}
+<div class="page-head"><div><h1>学習者の声</h1><p class="small muted">確認して、改善案件にまとめるか、作成者に届く感謝として残します。公開してよいと同意された「よかった」は、選ぶと動画ページに匿名で載ります。</p></div>
+<form class="row" method="get"><select name="video" aria-label="動画"><option value="">すべての動画</option>{% for v in videos %}<option value="{{ v.id }}" {% if v.id == video_id %}selected{% endif %}>{% if v.series_title %}{{ v.series_title }} 第{{ v.episode_no }}回{% else %}{{ v.title_ja }}{% endif %}</option>{% endfor %}</select>
+<select name="status" aria-label="状態"><option value="all" {% if status not in status_label %}selected{% endif %}>すべての状態</option>{% for k, label in status_label.items() %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+{% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}<button class="btn btn-sm">絞り込む</button></form></div>
+<div class="chips" style="margin-bottom:14px">
+<a class="chip" href="{{ url_for('voices.voices', status=status, video=video_id or None) }}" {% if not kind %}aria-current="true"{% endif %}>すべて（{{ counts.values()|sum }}）</a>
+{% for k in ["wrong", "better", "good"] %}<a class="chip" href="{{ url_for('voices.voices', status=status, video=video_id or None, kind=k) }}" {% if kind == k %}aria-current="true"{% endif %}>{{ icon(kind_icon[k], "icon icon-sm") }}{{ kind_label[k] }}（{{ counts.get(k, 0) }}）</a>{% endfor %}</div>
+<form method="post" action="{{ url_for('voices.voices_act') }}" id="voices-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.full_path }}">
+<div class="table-wrap"><table><thead><tr><th style="width:28px"><span class="sr-only">選択</span></th><th>種類</th><th>動画 · 場面</th><th>内容</th><th>送った人</th><th>状態</th></tr></thead><tbody>
+{% for f in rows %}<tr>
+<td><input type="checkbox" name="ids" value="{{ f.id }}" aria-label="{{ f.id }} を選択"></td>
+<td><span class="kind-badge kind-{{ f.kind }}">{{ kind_label[f.kind] }}</span>{% set tags = f.tags|fromjson %}{% if tags %}<div class="tiny muted" style="margin-top:4px">{% for tg in tags %}{{ t("fb.tag." ~ f.kind ~ "." ~ tg) }}{% if not loop.last %}・{% endif %}{% endfor %}</div>{% endif %}</td>
+<td><div class="small" style="font-weight:600">{{ f.title_ja }}{% if f.subtitle_ja %} <span class="muted" style="font-weight:400">{{ f.subtitle_ja }}</span>{% endif %}</div>
+<div class="tiny muted">{% if f.source == "done" %}視聴完了後{% else %}{{ fmt_time(f.at) }}{% if f.scene %} · {{ f.scene }}{% if f.segment %} / {{ f.segment }}{% endif %}{% endif %}{% if f.chapter_title %} · {{ f.chapter_title }}{% endif %}{% endif %}</div>
+{% if f.quote %}<div class="tiny muted">{% if f.lang == "zh-CN" %}中文字幕{% endif %}「{{ f.quote }}」</div>{% endif %}
+{% if f.build_id != f.current_build %}<span class="badge badge-update" style="margin-top:4px">前の版を見ての声</span>{% endif %}</td>
+<td class="small" style="max-width:380px;white-space:pre-wrap">{{ f.body }}</td>
+<td class="small"><span class="nw">{{ f.learner_name }}</span><div class="tiny muted">{{ f.learner_id }} · {{ f.created_at[:16]|replace("T", " ") }}</div></td>
+<td class="tiny"><span class="nw">{{ status_label[f.status] }}</span>{% if f.issue_id %}<div><a href="{{ url_for('voices.issue', issue_id=f.issue_id) }}">案件 #{{ f.issue_id }}</a></div>{% endif %}
+{% if f.kind == "good" %}<div>{% if f.featured %}<span class="badge badge-done">掲載中</span>{% elif f.allow_public %}<span class="muted nw">掲載可</span>{% else %}<span class="muted nw">非公開の希望</span>{% endif %}</div>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">該当する声はありません。</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="panel" style="margin-top:14px;padding:14px 16px"><div class="row" style="gap:10px;flex-wrap:wrap">
+<span class="small" style="font-weight:600">選んだ声を</span>
+<button class="btn btn-sm btn-primary" name="action" value="issue_new">改善案件にする</button>
+{% if open_issues %}<span class="row" style="gap:6px"><select name="issue_id" aria-label="追加先の案件">{% for i in open_issues %}<option value="{{ i.id }}">#{{ i.id }} {{ i.title_ja }} {{ i.subtitle_ja }}（{{ issue_status[i.status] }}）</option>{% endfor %}</select><button class="btn btn-sm" name="action" value="issue_add">この案件に追加</button></span>{% endif %}
+<button class="btn btn-sm" name="action" value="seen">確認済みにする</button>
+<button class="btn btn-sm" name="action" value="feature">動画ページに載せる</button>
+<button class="btn btn-sm" name="action" value="unfeature">掲載をやめる</button>
+<button class="btn btn-sm btn-ghost" name="action" value="declined">見送り</button>
+<button class="btn btn-sm btn-ghost" name="action" value="new">未確認に戻す</button></div>
+<p class="tiny muted" style="margin-top:8px">改善案件は動画ごとに作ります。動画ページに載せられるのは、本人が掲載に同意した「よかった」だけです（氏名は出ません）。</p></div>
+</form>
+{% endblock %}

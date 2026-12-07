@@ -1,0 +1,20 @@
+{# top of the home page, both designs: a welcome strip before the learner has an ID, then the first steps #}
+{% if welcome_banner %}
+<section class="onb-banner" aria-label="{{ t('welcome.title') }}">
+  {% if intro %}<a class="onb-thumb" href="{{ url_for('public.welcome') }}" tabindex="-1" aria-hidden="true"><img src="{{ poster_url(intro) }}" alt="" width="160" height="90"><span class="onb-play">{{ icon("play") }}</span></a>{% endif %}
+  <div class="onb-text"><b>{{ t("welcome.title") }}</b><span>{{ t("welcome.banner") }}</span></div>
+  <a class="btn btn-primary" href="{{ url_for('public.welcome') }}">{{ t("welcome.banner_open") }}</a>
+  <form method="post" action="{{ url_for('public.onboarding_hide') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="which" value="welcome"><button class="btn btn-ghost btn-sm">{{ t("welcome.hide") }}</button></form>
+</section>
+{% elif onboarding %}
+<section class="onb" aria-labelledby="onb-h">
+  <div class="onb-head"><h2 id="onb-h">{{ t("onb.h") }}</h2><span class="onb-count">{{ t("onb.progress", d=onboarding.done, n=onboarding.total) }}</span>
+    <div class="bar onb-bar"><span style="width:{{ (onboarding.done / onboarding.total * 100)|round|int }}%"></span></div>
+    <form method="post" action="{{ url_for('public.onboarding_hide') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="which" value="onb"><button class="btn btn-ghost btn-sm">{{ t("onb.hide") }}</button></form></div>
+  <ol class="onb-steps">{% for s in onboarding.steps %}
+    <li class="{{ 'is-done' if s.done }}">{% if s.done %}{{ icon("check", "icon") }}{% else %}<span class="onb-no">{{ loop.index }}</span>{% endif %}
+      {% set label = t("onb.intro", m=s.minutes) if s.key == "intro" else t("onb." ~ s.key) %}
+      {% if s.url and not s.done %}<a href="{{ s.url }}">{{ label }}</a>{% else %}<span>{{ label }}</span>{% endif %}</li>{% endfor %}
+  </ol>
+</section>
+{% endif %}

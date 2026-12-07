@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% from "_macros.html" import thumb, state_label with context %}
+{% block title %}{{ loc(s, "title") }}{% endblock %}
+{% block page_class %} w-page w-flush{% endblock %}
+{% block main %}
+<section class="w-hero"><div class="w-hero-inner">
+<div class="w-hero-text">
+<nav class="breadcrumb"><a href="{{ url_for('public.index') }}">{{ t("nav.home") }}</a> › {{ (loc(s, "title"))|ja }}</nav>
+<div class="w-kicker">{{ t("card.series") }} · {{ t("card.episodes", n=s.total_episodes or rows|length) }}</div>
+<h1>{{ (loc(s, "title"))|ja }}</h1>
+{% if loc(s, "summary") %}<p class="w-hero-lead">{{ (loc(s, "summary"))|ja }}</p>{% endif %}
+<div class="w-facts">{% set aud = loc(s, "audience") or loc(rows[0].video, "audience") %}{% if aud %}<span>{{ t("series.facts_audience") }} <b>{{ aud }}</b></span>{% endif %}
+<span>{{ t("series.facts_total") }} <b>{{ t("card.minutes", m=total_minutes) }}</b></span><span>{{ t("series.facts_updated") }} <b>{{ last_update[:10]|replace("-", "/") }}</b></span></div>
+<div class="w-hero-actions">{% if next_ep %}<a class="btn btn-primary" href="{{ url_for('public.watch', video_id=next_ep.id) }}">{{ icon("play", "icon icon-sm") }}{% if any_started %}{{ t("series.continue", n=next_ep.episode_no) }}{% else %}{{ t("series.start") }}{% endif %}</a>{% endif %}
+{% if learner() %}<div class="w-hero-prog"><div class="bar"><span style="width:{{ (done / rows|length * 100)|round|int }}%"></span></div><span class="nw">{{ t("card.series_done", d=done, n=rows|length) }}</span></div>{% endif %}</div>
+</div>
+<div class="w-hero-pic">{{ thumb(rows[0].video) }}</div>
+</div></section>
+<div class="w-body{% if materials %} has-aside{% endif %}">
+<section aria-labelledby="eps-h"><div class="w-head"><h2 id="eps-h">{{ t("series.episodes") }}</h2><span class="tiny muted">{{ t("card.episodes", n=rows|length) }} · {{ t("card.minutes", m=total_minutes) }}</span></div>
+<ol class="w-eps">{% for r in rows %}{% set e = r.video %}
+<li><a class="w-ep{% if next_ep and next_ep.id == e.id and any_started %} is-next{% endif %}" href="{{ url_for('public.watch', video_id=e.id) }}"><span class="no">{{ "%02d"|format(e.episode_no or loop.index) }}</span>
+<span class="w-ep-main"><span class="w-ep-title">{{ (loc(e, "subtitle") or loc(e, "title"))|ja }}</span>{% if loc(e, "summary") %}<span class="w-ep-sum">{{ (loc(e, "summary"))|ja }}</span>{% endif %}</span>
+<span class="time">{{ fmt_time(e.duration) }}</span><span class="state-cell">{{ state_label(r.state) }}</span></a></li>{% endfor %}
+</ol></section>
+{% if materials %}<aside class="w-aside" id="materials" aria-labelledby="mat-h"><h2 id="mat-h">{{ t("series.materials") }}</h2>
+{% for m in materials %}<a class="w-mat" href="{{ m.url }}" target="_blank" rel="noopener noreferrer">{{ icon("doc", "icon icon-sm") }}<span>{{ (loc(m.row, "title"))|ja }}</span></a>{% endfor %}</aside>{% endif %}
+</div>
+{% endblock %}

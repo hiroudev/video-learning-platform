@@ -1,0 +1,11 @@
+{% from "_icons.html" import icon %}
+{% macro thumb(v, label="", dur="") -%}
+<div class="thumb"><img src="{{ poster_url(v) }}" alt="" loading="lazy" width="320" height="180">
+{% if label %}<span class="count">{{ icon("layers", "icon icon-sm") }}{{ label }}</span>{% endif %}{% if dur %}<span class="duration">{{ dur }}</span>{% endif %}</div>
+{%- endmacro %}
+{% macro vtitle(v) -%}{{ (loc(v, "title"))|ja }}{% if loc(v, "subtitle") %} {{ (loc(v, "subtitle"))|ja }}{% endif %}{%- endmacro %}
+{% macro state_label(st) -%}
+{% if st.state == "done" %}<span class="state is-done">{{ icon("check", "icon icon-sm") }}{{ t("state.done") }}</span>{% if st.updated %} <span class="badge badge-update">{{ t("card.updated") }}</span>{% endif %}
+{% elif st.state == "progress" %}<span class="state is-progress">{{ icon("clock", "icon icon-sm") }}{{ t("state.progress", p=(st.ratio * 100)|round|int) }}</span>
+{% else %}<span class="state">{{ t("state.new") }}</span>{% endif %}
+{%- endmacro %}

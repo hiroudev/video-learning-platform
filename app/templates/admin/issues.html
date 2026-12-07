@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}{% block title %}改善案件{% endblock %}
+{% block main %}
+<div class="page-head"><div><h1>改善案件</h1><p class="small muted">学習者の声から作った、動画ごとの修正依頼です。「学習者の声」で声を選んで作ります。</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>動画</th><th>項目 / 元の声</th><th>状態</th><th>版</th><th>更新</th></tr></thead><tbody>
+{% for i in rows %}<tr><td class="num">{{ i.id }}</td><td><a href="{{ url_for('voices.issue', issue_id=i.id) }}" style="font-weight:600">{{ i.title_ja }}</a> <span class="muted small">{{ i.subtitle_ja }}</span></td>
+<td class="num small">{{ i.points }} / {{ i.voices }}</td>
+<td>{% if i.status == "done" %}<span class="badge badge-done">{{ issue_status[i.status] }}</span>{% elif i.status == "requested" %}<span class="badge badge-progress">{{ issue_status[i.status] }}</span>{% else %}<span class="badge badge-draft">{{ issue_status[i.status] }}</span>{% endif %}
+{% if i.status == "requested" and i.current_build != i.base_build_id %}<div><span class="badge badge-update">新しい版あり</span></div>{% endif %}</td>
+<td class="tiny num">{{ i.base_build_id }}{% if i.done_build_id %}<br>→ {{ i.done_build_id }}{% endif %}</td><td class="tiny num">{{ i.updated_at[:16]|replace("T", " ") }}<br>{{ i.updated_by }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">まだ改善案件はありません。</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

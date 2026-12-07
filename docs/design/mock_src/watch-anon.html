@@ -1,0 +1,8 @@
+{% extends "_base.html" %}{% block main %}
+<nav class="breadcrumb"><a href="index.html">学習一覧</a> › 単発</nav>
+<div style="max-width:880px"><div class="row" style="gap:6px;margin-bottom:6px"><span class="badge">単発</span></div>
+<h1 class="watch-title">社内システムの全体像（2026年版）</h1>
+<div class="player" style="margin-top:12px">{{ thumb(T.sysdark) }}</div>
+<div class="player-bar"><span class="ctl">{{ icon("cc","icon icon-sm") }}字幕 <select><option>日本語（自動生成）</option></select></span><span class="ctl">{{ icon("speed","icon icon-sm") }}速度 <select><option>1×</option></select></span></div>
+<div class="anon-note">{{ icon("user","icon icon-sm") }}<span>IDなしで視聴中です。進捗は保存されません。</span><a href="id.html">学習者IDを設定</a></div></div>
+{% endblock %}

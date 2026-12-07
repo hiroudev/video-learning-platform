@@ -1,0 +1,24 @@
+{% extends "_base.html" %}{% block main %}
+<nav class="breadcrumb"><a href="index.html">学習一覧</a> › <a href="series.html">セキュリティ基礎</a> › 第3回</nav>
+<div class="watch"><div>
+<div class="row" style="gap:6px;margin-bottom:6px"><span class="badge badge-series">セキュリティ基礎 · 第3回 / 全8回</span></div>
+<h1 class="watch-title">パスワードと多要素認証の考え方</h1>
+<div class="player" style="margin-top:12px">{{ thumb(T.secdark) }}
+<div class="resume-overlay"><div class="box"><span class="small">前回 <b>03:24</b> まで視聴しました</span><a class="btn btn-primary btn-sm" href="#">{{ icon("play","icon icon-sm") }}続きから再生</a><a class="btn btn-sm" href="#">最初から</a></div></div></div>
+<div class="player-bar"><span class="ctl">{{ icon("cc","icon icon-sm") }}<label for="cc">字幕</label><select id="cc"><option>日本語（自動生成）</option><option>简体中文</option><option>オフ</option></select></span>
+<span class="ctl">{{ icon("speed","icon icon-sm") }}<label for="sp">速度</label><select id="sp"><option>0.75×</option><option selected>1×</option><option>1.25×</option><option>1.5×</option><option>2×</option></select></span>
+<span class="spacer"></span><span class="save-state">{{ icon("saved","icon icon-sm") }}進捗を保存しました</span></div>
+<div class="notice-inline">{{ icon("info","icon icon-sm") }}<span>登場する会社名・人物・数値は説明のための架空のものです。</span></div>
+<div class="prevnext"><a href="#"><span class="dir">‹ 前の回</span><span class="t">第2回 メールの添付と誤送信</span></a><a class="next" href="#"><span class="dir">次の回 ›</span><span class="t">第4回 持ち出しとクラウド共有</span></a></div>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true">チャプター<span class="n">6</span></button><button role="tab" aria-selected="false">文字起こし</button><button role="tab" aria-selected="false">教材<span class="n">1</span></button><button role="tab" aria-selected="false">注記・出典</button></div>
+<div class="tabpanel"><ul class="list-plain">{% for c in chapters %}<li><button class="chapter-item {% if loop.index==3 %}is-current{% endif %}"><span class="ts">{{ c[0] }}</span><span>{{ c[1] }}</span>{% if loop.index==3 %}<span class="now">再生中</span>{% else %}<span></span>{% endif %}</button></li>{% endfor %}</ul></div>
+<h2 style="margin-top:28px;font-size:16px">文字起こしタブを開いたとき</h2>
+<div class="transcript-tools"><span class="small muted">文をクリックするとその位置から再生します</span><button class="btn btn-sm">現在の発話へ</button></div>
+<div class="transcript" style="max-height:240px">{% for l in lines %}<button class="line {% if loop.index==3 %}is-current{% endif %}"><span class="ts">{{ l[0] }}</span><span>{{ l[1] }}</span></button>{% endfor %}</div>
+<h2 style="margin-top:28px;font-size:16px">教材タブを開いたとき</h2>
+<div class="material"><span class="doc">{{ icon("doc") }}</span><div style="flex:1"><div style="font-weight:600">練習問題：強いパスワードを作る</div><div class="small muted">5問・約5分</div></div><a class="btn btn-sm btn-primary" href="#">ここで開く</a><a class="btn btn-sm" href="#">新しいタブ</a></div>
+<div class="material-frame"><div class="bar-top"><span>練習問題：強いパスワードを作る</span><button class="btn btn-sm">閉じる</button></div><div style="height:160px;display:grid;place-items:center;color:#6b7280" class="small">（HTML 教材を別オリジンの sandbox iframe で表示）</div></div>
+</div>
+<aside class="side" aria-label="シリーズの回"><div class="side-head"><div style="font-weight:700">セキュリティ基礎</div><div class="row small" style="justify-content:space-between;margin-top:6px"><span>2 / 8回 完了</span><span class="muted">25%</span></div><div class="bar"><span style="width:25%"></span></div></div>
+<div class="side-list">{% for e in eps %}<a class="side-ep {% if loop.index==3 %}is-current{% endif %}" href="#"><span class="no">{{ "%02d"|format(loop.index) }}</span><span><span class="t">{{ e.t }}</span><br><span class="d">{{ e.d }}</span></span>{% if e.st=="done" %}<svg class="icon mark done" viewBox="0 0 24 24" aria-label="完了"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>{% elif loop.index==3 %}<span class="d">再生中</span>{% else %}<span></span>{% endif %}</a>{% endfor %}</div></aside>
+</div>{% endblock %}

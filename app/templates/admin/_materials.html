@@ -1,0 +1,15 @@
+{% macro materials_panel(materials, owner_type, owner_id) %}
+<div class="panel" style="margin-top:20px"><h2 style="font-size:16px;margin-bottom:12px">補足教材（単一 HTML）</h2>
+{% if materials %}<div class="table-wrap" style="margin-bottom:16px"><table><thead><tr><th>タイトル</th><th>更新</th><th></th></tr></thead><tbody>
+{% for m in materials %}<tr><td>{{ m.title_ja }}{% if m.title_zh %}<div class="tiny muted" lang="zh-CN">{{ m.title_zh }}</div>{% endif %}</td><td class="tiny">{{ m.updated_at[:16]|replace("T", " ") }} {{ m.updated_by }}</td>
+<td><form method="post" action="{{ url_for('admin.material_delete', material_id=m.id) }}" data-confirm="「{{ m.title_ja }}」を削除します。よろしいですか？"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-danger">削除</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+<form method="post" action="{{ url_for('admin.material_create') }}" enctype="multipart/form-data" class="form-grid">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="owner_type" value="{{ owner_type }}"><input type="hidden" name="owner_id" value="{{ owner_id }}">
+<div class="field"><label for="mt-ja">タイトル（日本語）</label><input id="mt-ja" name="title_ja" type="text" required maxlength="120"></div>
+<div class="field"><label for="mt-zh">タイトル（简体中文）<span class="hint">任意</span></label><input id="mt-zh" name="title_zh" type="text" maxlength="120" lang="zh-CN"></div>
+<div class="field"><label for="mf-ja">HTML ファイル（日本語）<span class="hint">.html、UTF-8、5MB まで</span></label><input id="mf-ja" name="file_ja" type="file" accept=".html,.htm,text/html" required></div>
+<div class="field"><label for="mf-zh">HTML ファイル（简体中文）<span class="hint">任意。なければ日本語版を表示</span></label><input id="mf-zh" name="file_zh" type="file" accept=".html,.htm,text/html"></div>
+<div class="full"><button class="btn">教材を登録</button></div>
+</form></div>
+{% endmacro %}

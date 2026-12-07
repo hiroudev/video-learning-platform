@@ -1,0 +1,15 @@
+# Only needed when a dedicated materials host name exists (VLP_MATERIAL_ORIGIN).
+[Unit]
+Description=Video learning platform – materials host
+After=network.target
+
+[Service]
+User=vlp
+Group=vlp
+WorkingDirectory=/opt/video-learning-platform
+Environment=VLP_ENV_FILE=/etc/video-learning/env
+ExecStart=/opt/video-learning-platform/.venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8001 app.wsgi:materials
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

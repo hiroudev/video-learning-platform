@@ -1,0 +1,104 @@
+{% extends "base.html" %}{% from "_macros.html" import thumb with context %}
+{% block title %}{{ loc(v, "title") }}{% endblock %}
+{% block top %}{% if preview %}<div class="preview-band">{{ t("watch.preview") }}</div>{% endif %}{% endblock %}
+{% block page_class %} w-page w-flush{% endblock %}
+{% block main %}
+<div class="w-watch{% if not series %} is-single{% endif %}" id="w-watch">
+<div class="w-main">
+<div class="w-topline">
+  <div class="w-topline-text">
+    <div class="w-crumb">{% if series %}<a href="{{ url_for('public.series', series_id=series.id) }}">{{ (loc(series, "title"))|ja }}</a><span class="nw">{{ t("watch.of", n=v.episode_no, total=series.total_episodes or eps|length) }}</span>{% else %}<a href="{{ url_for('public.index') }}">{{ t("nav.home") }}</a><span>{{ t("card.single") }}</span>{% endif %}
+    {% if state.updated %}<span class="badge badge-update">{{ t("card.updated") }}</span>{% endif %}</div>
+    <h1 class="w-title">{% if series %}{{ (loc(v, "subtitle") or loc(v, "title"))|ja }}{% else %}{{ (loc(v, "title"))|ja }}{% if loc(v, "subtitle") %} <span class="w-title-sub">{{ (loc(v, "subtitle"))|ja }}</span>{% endif %}{% endif %}</h1>
+  </div>
+  <div class="w-topline-tools">
+    {% if series %}{% if prev_ep %}<a class="btn btn-sm" href="{{ url_for('public.watch', video_id=prev_ep.id, preview='1' if preview else None) }}" title="{{ t('series.episode_no', n=prev_ep.episode_no) }} {{ loc(prev_ep, 'subtitle') or loc(prev_ep, 'title') }}">‹ {{ t("watch.prev") }}</a>{% endif %}
+    {% if next_ep %}<a class="btn btn-sm" href="{{ url_for('public.watch', video_id=next_ep.id, preview='1' if preview else None) }}" title="{{ t('series.episode_no', n=next_ep.episode_no) }} {{ loc(next_ep, 'subtitle') or loc(next_ep, 'title') }}">{{ t("watch.next") }} ›</a>
+    {% else %}<a class="btn btn-sm" href="{{ url_for('public.series', series_id=series.id) }}">{{ t("watch.back_series") }} ›</a>{% endif %}
+    <button type="button" class="btn btn-sm btn-ghost" id="side-toggle" aria-controls="w-side" aria-expanded="true" data-hide="{{ t('wide.hide_side') }}" data-show="{{ t('wide.show_side') }}">{{ icon("layers", "icon icon-sm") }}<span>{{ t("wide.hide_side") }}</span></button>{% endif %}
+  </div>
+</div>
+<div class="w-stage">
+<div class="player" id="player-box">
+  <video id="player" controls controlslist="nofullscreen" preload="metadata" playsinline poster="{{ url_for('public.media', video_id=v.id, version=version, filename='poster.jpg') }}">
+    <source src="{{ url_for('public.media', video_id=v.id, version=version, filename='video.mp4') }}" type="video/mp4">
+    {% for tr in tracks %}{% if tr.lang != "ja" or v.has_transcript %}
+    <track kind="subtitles" srclang="{{ tr.lang }}" data-lang="{{ tr.lang }}" label="{{ t('watch.subtitles_ja') if tr.lang == 'ja' else t('watch.subtitles_zh') }}{% if tr.machine_translated %}（{{ t('watch.machine') }}）{% endif %}" src="{{ url_for('public.media', video_id=v.id, version=version, filename='subtitles.' ~ tr.lang ~ '.vtt') }}">
+    {% endif %}{% endfor %}
+  </video>
+  <div class="resume-overlay" id="resume" hidden><div class="box"><span class="small" id="resume-text" data-template="{{ t('watch.resume_q', t='__T__') }}"></span>
+    <button type="button" class="btn btn-primary btn-sm" id="resume-yes">{{ icon("play", "icon icon-sm") }}{{ t("watch.resume") }}</button>
+    <button type="button" class="btn btn-sm" id="resume-no">{{ t("watch.restart") }}</button></div></div>
+  <div class="speed-osd" id="speed-osd" aria-live="polite" hidden></div>
+</div>
+</div>
+<div class="w-content">
+<div class="player-bar w-bar">
+  <span class="ctl">{{ icon("cc", "icon icon-sm") }}<label for="cc">{{ t("watch.subtitles") }}</label><select id="cc">
+    <option value="off">{{ t("watch.subtitles_off") }}</option>
+    {% for tr in tracks %}{% if tr.lang != "ja" or v.has_transcript %}<option value="{{ tr.lang }}" {% if player.defaultTrack == tr.lang %}selected{% endif %}>{{ t('watch.subtitles_ja') if tr.lang == 'ja' else t('watch.subtitles_zh') }}{% if tr.machine_translated %}（{{ t('watch.machine') }}）{% endif %}</option>{% endif %}{% endfor %}
+  </select></span>
+  <span class="ctl">{{ icon("speed", "icon icon-sm") }}<label for="speed">{{ t("watch.speed") }}</label><select id="speed">
+    {% for r in [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] %}<option value="{{ r }}" {% if r == 1 %}selected{% endif %}>{{ r }}×</option>{% endfor %}</select></span>
+  <button type="button" class="btn btn-sm" id="fullscreen" title="{{ t('watch.fullscreen') }} (F)">{{ icon("expand", "icon icon-sm") }}{{ t("watch.fullscreen") }}</button>
+  {% if player.feedbackUrl %}<button type="button" class="btn btn-sm btn-primary" id="fb-open" aria-expanded="false" aria-controls="fb-panel">{{ icon("message", "icon icon-sm") }}{{ t("fb.open") }}<kbd>N</kbd></button>
+  {% elif not learner() %}<a class="btn btn-sm" href="{{ url_for('public.learner', next=request.full_path) }}" title="{{ t('fb.need_id') }}">{{ icon("message", "icon icon-sm") }}{{ t("fb.open") }}</a>{% endif %}
+  <details class="w-keys"><summary class="btn btn-sm btn-ghost">{{ icon("info", "icon icon-sm") }}{{ t("wide.keys") }}</summary><div class="w-keys-pop">{{ t("watch.keys")|phrases }}</div></details>
+  <span class="spacer"></span>
+  <span class="save-state" id="save-state" aria-live="polite" data-ok="{{ t('watch.saved') }}" data-fail="{{ t('watch.save_failed') }}" data-stale="{{ t('watch.stale') }}" data-stale-build="{{ t('watch.stale_build') }}" data-stale-reset="{{ t('watch.stale_reset') }}" data-gone="{{ t('watch.gone') }}"></span>
+</div>
+{% include "_feedback.html" %}
+{% if not learner() %}<div class="anon-note">{{ icon("user", "icon icon-sm") }}<span>{{ t("watch.anon") }}</span><a href="{{ url_for('public.learner', next=request.full_path) }}">{{ t("learner.set") }}</a></div>{% endif %}
+{% if state.updated %}<div class="notice-inline" style="margin-top:8px">{{ icon("info", "icon icon-sm") }}<span>{{ t("watch.updated_note") }}</span></div>{% endif %}
+{% if notices %}<div class="notice-inline" style="margin-top:8px">{{ icon("info", "icon icon-sm") }}<span>{{ notices[0] }}</span></div>{% endif %}
+
+<div class="tabs" role="tablist" aria-label="{{ loc(v, 'title') }}">
+  <button role="tab" id="tab-chapters" aria-controls="panel-chapters" aria-selected="true">{{ t("watch.tab_chapters") }}</button>
+  {% if transcript %}<button role="tab" id="tab-transcript" aria-controls="panel-transcript" aria-selected="false" tabindex="-1">{{ t("watch.tab_transcript") }}</button>{% endif %}
+  <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false" tabindex="-1">{{ t("wide.tab_about") }}</button>
+  {% if materials %}<button role="tab" id="tab-materials" aria-controls="panel-materials" aria-selected="false" tabindex="-1">{{ t("watch.tab_materials") }}</button>{% endif %}
+  {% if voices %}<button role="tab" id="tab-voices" aria-controls="panel-voices" aria-selected="false" tabindex="-1">{{ t("voices.tab") }}</button>{% endif %}
+</div>
+<div class="tabpanel" role="tabpanel" id="panel-chapters" aria-labelledby="tab-chapters">
+  <ul class="list-plain w-chapters" id="chapters">{% for c in chapters %}
+  <li><button type="button" class="chapter-item" data-start="{{ c.start }}"><span class="ts">{{ fmt_time(c.start) }}</span><span>{{ (loc(c, "title"))|ja }}</span><span class="now" hidden>{{ t("watch.now") }}</span></button></li>{% endfor %}</ul>
+</div>
+{% if transcript %}<div class="tabpanel" role="tabpanel" id="panel-transcript" aria-labelledby="tab-transcript" hidden>
+  <div class="transcript-tools"><span class="small muted">{{ t("watch.transcript_hint") }}</span><button type="button" class="btn btn-sm" id="to-current" hidden>{{ t("watch.to_current") }}</button></div>
+  <div class="transcript" id="transcript">{% for c in transcript %}<button type="button" class="line" data-start="{{ c.start }}" data-end="{{ c.end }}"><span class="ts">{{ fmt_time(c.start) }}</span><span>{{ c.text }}</span></button>{% endfor %}</div>
+</div>{% endif %}
+<div class="tabpanel w-about" role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" hidden>
+  <h2 class="w-about-title">{{ (loc(v, "title"))|ja }}{% if loc(v, "subtitle") %} {{ (loc(v, "subtitle"))|ja }}{% endif %}</h2>
+  {% if loc(v, "summary") %}<p>{{ (loc(v, "summary"))|ja }}</p>{% endif %}
+  <dl class="w-dl">{% if authors %}<dt>{{ t("wide.authors") }}</dt><dd>{% for a in authors %}<span class="nw">{{ a.name }}{% if a.role %}（{{ a.role }}）{% endif %}</span>{% if not loop.last %}、{% endif %}{% endfor %}</dd>{% endif %}
+  {% if loc(v, "audience") %}<dt>{{ t("series.facts_audience") }}</dt><dd>{{ loc(v, "audience") }}</dd>{% endif %}
+  <dt>{{ t("wide.length") }}</dt><dd>{{ fmt_time(v.duration) }}</dd></dl>
+  {% if notices %}<h3>{{ t("watch.notices") }}</h3><ul class="notes-list">{% for n in notices %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+  {% if sources %}<h3>{{ t("watch.sources") }}</h3><ul class="notes-list">{% for s in sources %}<li>{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}{% if s.date %}（{{ s.date }}）{% endif %}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% if materials %}<div class="tabpanel" role="tabpanel" id="panel-materials" aria-labelledby="tab-materials" hidden>
+  {% for m in materials %}<div class="material"><span class="doc">{{ icon("doc") }}</span><div style="flex:1"><div style="font-weight:600">{{ (loc(m.row, "title"))|ja }}</div></div>
+  <button type="button" class="btn btn-sm btn-primary" data-material="{{ m.url }}" data-title="{{ loc(m.row, 'title') }}">{{ t("watch.open_here") }}</button>
+  <a class="btn btn-sm" href="{{ m.url }}" target="_blank" rel="noopener noreferrer">{{ t("watch.open_tab") }}</a></div>{% endfor %}
+  <div class="material-frame" id="material-frame" hidden><div class="bar-top"><span id="material-title"></span><button type="button" class="btn btn-sm" id="material-close">{{ t("watch.close") }}</button></div>
+  <iframe id="material-iframe" title="" sandbox="{{ 'allow-scripts' if config.SETTINGS.material_origin else '' }}" referrerpolicy="no-referrer" loading="lazy"></iframe></div>
+  {% if not config.SETTINGS.material_origin %}<p class="tiny muted" style="margin-top:8px">{{ t("watch.no_scripts") }}</p>{% endif %}
+</div>{% endif %}
+{% if voices %}<div class="tabpanel" role="tabpanel" id="panel-voices" aria-labelledby="tab-voices" hidden>
+  <p class="tiny muted" style="margin:4px 0 10px">{{ t("voices.lead") }}</p>
+  <div class="voices">{% for vo in voices %}<div class="voice">{{ vo.body }}<div class="meta">{% if vo.at is not none %}{{ t("voices.scene", t=fmt_time(vo.at)) }}{% else %}{{ t("voices.done") }}{% endif %} · {{ vo.created_at[:7]|replace("-", "/") }}</div></div>{% endfor %}</div>
+</div>{% endif %}
+</div>
+</div>
+{% if series %}<aside class="w-side" id="w-side" aria-labelledby="w-side-h">
+<div class="w-side-head"><h2 id="w-side-h">{{ t("wide.course") }}</h2>
+<a class="w-side-series" href="{{ url_for('public.series', series_id=series.id) }}">{{ (loc(series, "title"))|ja }}</a>
+{% if learner() %}<div class="w-side-prog"><div class="bar"><span style="width:{{ (series_done / eps|length * 100)|round|int }}%"></span></div><span class="tiny muted nw">{{ t("watch.series_progress", d=series_done, n=eps|length) }}</span></div>{% endif %}</div>
+<div class="w-side-list">{% for e in eps %}{% set ev = e.video %}<a class="side-ep{% if ev.id == v.id %} is-current{% endif %}" href="{{ url_for('public.watch', video_id=ev.id, preview='1' if preview else None) }}" {% if ev.id == v.id %}aria-current="page"{% endif %}>
+<span class="no">{{ "%02d"|format(ev.episode_no or loop.index) }}</span><span><span class="t">{{ (loc(ev, "subtitle") or loc(ev, "title"))|ja }}</span><br><span class="d">{{ fmt_time(ev.duration) }}{% if ev.id == v.id %} · {{ t("watch.now") }}{% endif %}</span></span>
+{% if e.state.state == "done" %}<svg class="icon mark done" viewBox="0 0 24 24" role="img" aria-label="{{ t('state.done') }}"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>{% elif e.state.state == "progress" %}<span class="w-ring" role="img" aria-label="{{ t('state.progress', p=(e.state.ratio * 100)|round|int) }}" style="--p:{{ (e.state.ratio * 100)|round|int }}"></span>{% else %}<span></span>{% endif %}</a>{% endfor %}</div>
+</aside>{% endif %}
+</div>
+<script type="application/json" id="player-config">{{ player|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/player.js') }}" defer></script>{% endblock %}

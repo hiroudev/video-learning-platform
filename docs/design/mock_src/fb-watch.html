@@ -1,0 +1,28 @@
+{% extends "_base.html" %}{% block main %}
+<nav class="breadcrumb"><a href="index.html">学習一覧</a> › <a href="series.html">セキュリティ基礎</a> › 第3回</nav>
+<div class="watch"><div>
+<div class="row" style="gap:6px;margin-bottom:6px"><span class="badge badge-series">セキュリティ基礎 · 第3回 / 全8回</span></div>
+<h1 class="watch-title">パスワードと多要素認証の考え方</h1>
+<div class="player" style="margin-top:12px">{{ thumb(T.secdark) }}</div>
+<div class="player-bar"><span class="ctl">{{ icon("cc","icon icon-sm") }}<label>字幕</label><select><option>日本語</option></select></span>
+<span class="ctl">{{ icon("speed","icon icon-sm") }}<label>速度</label><select><option>1.3×</option></select></span>
+<button class="btn btn-sm">全画面</button>
+<button class="btn btn-sm btn-primary" aria-expanded="true">{{ icon("message","icon icon-sm") }}この場面について伝える（N）</button>
+<span class="spacer"></span><span class="save-state">{{ icon("saved","icon icon-sm") }}進捗を保存しました</span></div>
+<section class="fb-panel" aria-labelledby="fbh">
+<h2 id="fbh">この場面について伝える <span class="small muted" style="font-weight:400">· 再生は一時停止中です</span></h2>
+<div class="fb-context"><span class="ts">02:24</span><span class="muted small">強いパスワードの条件</span><q>ただ、それ以上に効くのは、長さです。</q><span class="tiny muted" style="margin-left:auto">日本語字幕 · 自動で添付</span></div>
+<div class="fb-kinds" role="group" aria-label="種類">
+<button class="fb-kind is-good" aria-pressed="false">{{ icon("heart") }}<div><b>よかった</b><span>わかりやすい・役立つ</span></div></button>
+<button class="fb-kind is-better" aria-pressed="true">{{ icon("bulb") }}<div><b>こうだと助かる</b><span>わかりにくい・改善の提案</span></div></button>
+<button class="fb-kind is-wrong" aria-pressed="false">{{ icon("flag") }}<div><b>間違いかも</b><span>内容・字幕・翻訳の誤り</span></div></button></div>
+<div class="fb-tags" role="group" aria-label="よくある内容（任意）"><a class="chip" href="#">速くて追いつけない</a><a class="chip" aria-current="true" href="#">具体例がほしい</a><a class="chip" href="#">用語が難しい</a><a class="chip" href="#">図がほしい</a><a class="chip" href="#">もっと詳しく</a></div>
+<label class="sr-only" for="fbt">内容</label><textarea id="fbt">「長さが効く」理由をもう少し知りたいです。8文字と12文字で破られるまでの時間がどれくらい違うのか、例があるとチームに説明しやすいです。</textarea>
+<div class="fb-foot"><span class="note">{{ icon("info","icon icon-sm") }} 管理者が確認して、動画の改善に使います。学習者ID（A12345）は管理者だけが見られ、作成者や他の学習者には伝わりません。</span>
+<button class="btn btn-sm">閉じて再生に戻る</button><button class="btn btn-sm btn-primary">送る</button></div>
+</section>
+<p class="tiny muted" style="margin-top:8px">文字起こしの各行にも「伝える」ボタン（行にフォーカスすると表示）。「よかった」を選ぶと「匿名で感想として掲載してよい」のチェックが出ます。</p>
+</div>
+<aside class="side" aria-label="シリーズの回"><div class="side-head"><div style="font-weight:700">セキュリティ基礎</div><div class="row small" style="justify-content:space-between;margin-top:6px"><span>2 / 8回 完了</span><span class="muted">25%</span></div><div class="bar"><span style="width:25%"></span></div></div>
+<div class="side-list">{% for e in eps[:5] %}<a class="side-ep {% if loop.index==3 %}is-current{% endif %}" href="#"><span class="no">{{ "%02d"|format(loop.index) }}</span><span><span class="t">{{ e.t }}</span><br><span class="d">{{ e.d }}</span></span><span></span></a>{% endfor %}</div></aside>
+</div>{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}{% from "admin/_materials.html" import materials_panel %}
+{% block title %}{{ v.title_ja }}{% endblock %}
+{% block main %}
+{% macro lk(name) %}{% if name in locked %} <span class="badge" title="管理画面で変更したため、再取り込みでも上書きされません">手入力</span>{% endif %}{% endmacro %}
+<nav class="breadcrumb"><a href="{{ url_for('admin.videos') }}">動画</a> › {{ v.id }}</nav>
+<div class="page-head"><div><h1>{{ v.title_ja }}{% if v.subtitle_ja %} <span style="font-weight:400">{{ v.subtitle_ja }}</span>{% endif %}</h1>
+<p class="small muted">{{ v.id }} · build {{ v.build_id }} · rev {{ v.bundle_rev }} · 尺 {{ fmt_time(v.duration) }} · 取り込み {{ v.ingested_at[:16]|replace("T", " ") }} · 最終更新 {{ v.updated_by }} {{ v.updated_at[:16]|replace("T", " ") }}</p></div>
+<div class="row">{% if v.is_published %}<span class="badge badge-done">公開</span>{% else %}<span class="badge badge-draft">下書き</span>{% endif %}
+<a class="btn" href="{{ url_for('public.watch', video_id=v.id, preview='1') }}" target="_blank" rel="noopener">プレビュー</a>
+<form method="post" action="{{ url_for('admin.video_publish', video_id=v.id) }}" {% if v.is_published %}data-confirm="非公開にすると学習者から見えなくなります。よろしいですか？"{% endif %}><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="value" value="{{ 0 if v.is_published else 1 }}"><input type="hidden" name="next" value="{{ request.path }}">
+<button class="btn {{ '' if v.is_published else 'btn-primary' }}">{{ "非公開にする" if v.is_published else "公開する" }}</button></form></div></div>
+<form method="post" class="panel">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<p class="small muted" style="margin-bottom:16px">制作側（publish.json）の値を表示しています。ここで変えた項目は「手入力」になり、再取り込みしても上書きされません。</p>
+<div class="form-grid">
+<div class="field"><label for="title_ja">タイトル（日本語）{{ lk("title_ja") }}</label><input id="title_ja" name="title_ja" type="text" value="{{ v.title_ja }}" required maxlength="200"></div>
+<div class="field"><label for="title_zh">タイトル（简体中文）{{ lk("title_zh") }}<span class="hint">なければ日本語を表示</span></label><input id="title_zh" name="title_zh" type="text" value="{{ v.title_zh }}" lang="zh-CN" maxlength="200"></div>
+<div class="field"><label for="subtitle_ja">副題（日本語）{{ lk("subtitle_ja") }}</label><input id="subtitle_ja" name="subtitle_ja" type="text" value="{{ v.subtitle_ja }}" maxlength="200"></div>
+<div class="field"><label for="subtitle_zh">副題（简体中文）{{ lk("subtitle_zh") }}</label><input id="subtitle_zh" name="subtitle_zh" type="text" value="{{ v.subtitle_zh }}" lang="zh-CN" maxlength="200"></div>
+<div class="field"><label for="summary_ja">概要（日本語）{{ lk("summary_ja") }}</label><textarea id="summary_ja" name="summary_ja" maxlength="400">{{ v.summary_ja }}</textarea></div>
+<div class="field"><label for="summary_zh">概要（简体中文）{{ lk("summary_zh") }}</label><textarea id="summary_zh" name="summary_zh" lang="zh-CN" maxlength="400">{{ v.summary_zh }}</textarea></div>
+<div class="field"><label for="audience_ja">対象者（日本語）{{ lk("audience_ja") }}</label><input id="audience_ja" name="audience_ja" type="text" value="{{ v.audience_ja }}" maxlength="200"></div>
+<div class="field"><label for="audience_zh">対象者（简体中文）{{ lk("audience_zh") }}</label><input id="audience_zh" name="audience_zh" type="text" value="{{ v.audience_zh }}" lang="zh-CN" maxlength="200"></div>
+<div class="field"><label for="notices_ja">注記（日本語、1行に1件）{{ lk("notices_ja") }}</label><textarea id="notices_ja" name="notices_ja">{{ notices_ja }}</textarea></div>
+<div class="field"><label for="notices_zh">注記（简体中文、1行に1件）{{ lk("notices_zh") }}</label><textarea id="notices_zh" name="notices_zh" lang="zh-CN">{{ notices_zh }}</textarea></div>
+<div class="field"><label for="series_id">シリーズ{{ lk("series_id") }}</label><select id="series_id" name="series_id"><option value="">（単発）</option>{% for s in series %}<option value="{{ s.id }}" {% if s.id == v.series_id %}selected{% endif %}>{{ s.title_ja }}</option>{% endfor %}</select></div>
+<div class="field"><label for="episode_no">回番号{{ lk("episode_no") }}</label><input id="episode_no" name="episode_no" type="number" min="1" value="{{ v.episode_no or '' }}"></div>
+<div class="field"><label for="subtitle_kind">字幕の種類{{ lk("subtitle_kind") }}</label><select id="subtitle_kind" name="subtitle_kind"><option value="speech" {% if v.subtitle_kind == 'speech' %}selected{% endif %}>発話（字幕・文字起こし・検索に使う）</option><option value="telop" {% if v.subtitle_kind == 'telop' %}selected{% endif %}>テロップ（transcript がなければ字幕に使わない）</option></select></div>
+<div class="field"><label for="editor">編集者名 <span class="hint">（自己申告・更新者として記録）</span></label><input id="editor" name="editor" type="text" value="{{ admin_editor() }}" maxlength="40" required></div>
+<div class="full"><button class="btn btn-primary">保存</button></div>
+</div></form>
+<div class="panel" style="margin-top:20px"><h2 style="font-size:16px;margin-bottom:12px">字幕</h2>
+<div class="table-wrap"><table><thead><tr><th>言語</th><th>由来</th><th>状態</th><th>キュー数</th></tr></thead><tbody>
+{% for tr in tracks %}<tr><td>{{ "日本語" if tr.lang == "ja" else "简体中文" }}</td><td>{{ "manifest から自動生成" if tr.lang == "ja" else "制作側の翻訳（zh-CN.json）" }}</td>
+<td>{% if tr.machine_translated %}<span class="badge badge-update">機械翻訳（未確認）</span>{% elif tr.lang == "ja" and not v.has_transcript %}<span class="muted">表示しない（テロップ）</span>{% else %}<span class="status-ok">OK</span>{% endif %}</td><td class="num">{{ cue_counts.get(tr.lang, 0) }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">字幕はありません（transcript がなく、字幕の種類がテロップ）。</td></tr>{% endfor %}</tbody></table></div>
+<p class="tiny muted" style="margin-top:8px">字幕の修正は制作側で行い、bundle_rev を上げて再取り込みしてください。</p></div>
+{{ materials_panel(materials, "video", v.id) }}
+{% endblock %}

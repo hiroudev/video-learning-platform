@@ -1,0 +1,8 @@
+{% extends "_base.html" %}{% block main %}
+<div class="page-head"><div><h1>自分の学習</h1><p class="muted small">学習者ID <b>A12345</b>（山田）で記録しています · <a href="id.html">切り替え</a></p></div>
+<div class="row"><div class="stat"><span class="small muted">完了した動画</span><b>7</b></div><div class="stat"><span class="small muted">視聴中</span><b>2</b></div><div class="stat"><span class="small muted">学習時間</span><b>58分</b></div></div></div>
+<div class="chips" style="margin-bottom:14px"><a class="chip" aria-current="true" href="#">視聴中（2）</a><a class="chip" href="#">完了（7）</a><a class="chip" href="#">シリーズ（3）</a></div>
+{% for m in mine %}<div class="my-item">{{ thumb(m.t,"",m.d) }}<div><div class="tiny muted">{{ m.series }}</div><div style="font-weight:700">{{ m.title }}</div>
+<div class="bar" style="margin-top:8px;max-width:360px"><span style="width:{{ m.p }}%"></span></div><div class="tiny muted" style="margin-top:4px">{{ m.ptext }} · 最終視聴 {{ m.last }}</div></div>
+<div class="actions row"><a class="btn btn-primary btn-sm" href="watch.html">続きから</a><button class="btn btn-sm btn-ghost">進捗をリセット</button></div></div>{% endfor %}
+{% endblock %}

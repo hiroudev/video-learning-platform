@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zh-CN.schema.json",
+  "title": "Simplified Chinese translation (zh-CN.json), schema_version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "lang", "video_id", "source_build_id", "reviewed", "title", "subtitle",
+    "audience", "summary", "notices", "chapters", "segments"],
+  "$defs": {
+    "pair": {
+      "type": "object", "additionalProperties": false, "required": ["ja", "zh"],
+      "properties": {"ja": {"type": "string", "minLength": 1}, "zh": {"type": "string", "minLength": 1, "maxLength": 1000}}
+    }
+  },
+  "properties": {
+    "schema_version": {"const": 1},
+    "lang": {"const": "zh-CN"},
+    "video_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "source_build_id": {"type": "string", "minLength": 1},
+    "reviewed": {"type": "boolean"},
+    "title": {"$ref": "#/$defs/pair"},
+    "subtitle": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/pair"}]},
+    "audience": {"$ref": "#/$defs/pair"},
+    "summary": {"$ref": "#/$defs/pair"},
+    "notices": {"type": "array", "items": {"$ref": "#/$defs/pair"}},
+    "chapters": {"type": "object", "additionalProperties": {"$ref": "#/$defs/pair"}},
+    "segments": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/pair"}}
+  }
+}

@@ -1,0 +1,50 @@
+{% extends "_admin.html" %}{% block main %}
+<nav class="breadcrumb"><a href="admin-voices.html">学習者の声</a> › 改善案件</nav>
+<div class="page-head"><div><h1>改善案件：セキュリティ基礎 第3回</h1><p class="small muted">sec-03 · 現行 build 20261128-1 · 声 4件から作成 · 編集者 佐藤</p></div>
+<div class="row"><select><option>検討中</option><option>依頼済み</option><option>反映を確認済み</option></select></div></div>
+<div class="issue-grid"><div>
+{% for n, k, kn, where, prob, want, check, cnt in [
+ (1,"wrong","誤りの疑い","s4 / s4-2 · 04:18〜04:23","漏えい件数の出典が2019年のまま","最新の公的統計に差し替え、注記・出典も更新","字幕・ナレーション・出典欄の年と数値が一致している",1),
+ (2,"better","わかりにくい","s3 · 02:15〜04:10","「長さが効く」理由が伝わりにくい。表の表示が短い","8文字と12文字の総当たり時間の比較を1枚追加。表のシーンを2秒以上延ばす","比較の図があり、表が4秒以上表示される",2),
+ (3,"better","翻訳","s5 / s5-3 · 05:48","中国語字幕「拥有的东西」が不自然","自然な表現に修正（例：持有的设备）","zh-CN.json の該当IDのみ変更、reviewed=false",1)] %}
+<div class="panel" style="padding:16px 18px;margin-bottom:12px"><div class="row" style="justify-content:space-between"><div class="row" style="gap:8px"><b>{{ n }}.</b><span class="kind-badge kind-{{ k }}">{{ kn }}</span><span class="tiny muted">{{ where }}</span></div><span class="tiny muted">元の声 {{ cnt }}件 ›</span></div>
+<div class="form-grid" style="margin-top:10px;gap:8px 14px"><label class="field full small">問題<input type="text" value="{{ prob }}"></label><label class="field full small">期待する変更<input type="text" value="{{ want }}"></label><label class="field full small">確認条件<input type="text" value="{{ check }}"></label></div></div>{% endfor %}
+<div class="panel" style="padding:16px 18px;border-color:#fbcfe8"><div class="row" style="gap:8px"><span class="kind-badge kind-good">好評</span><b class="small">変えないでほしい点（参考として添付）</b></div>
+<ul class="small" style="margin:8px 0 0;padding-left:18px"><li>05:12「使い回しが危ない理由」の図（よかった 3件）</li><li>全体の長さ8分（よかった 2件）</li></ul></div>
+</div>
+<div><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>修正依頼プロンプト</b><div class="row"><button class="btn btn-sm">{{ icon("copy","icon icon-sm") }}コピー</button><button class="btn btn-sm">.md で保存</button><button class="btn btn-sm btn-primary">依頼済みにする</button></div></div>
+<div class="prompt-box"># 修正依頼：セキュリティ基礎 第3回「パスワードと多要素認証の考え方」
+
+対象 video_id: sec-03
+元にする版: build_id 20261128-1（学習者の声はこの版を見て送られたもの）
+作業ルール: 共通の成果物ルールに従う。新しい build_id で publish バンドルを作り、
+bundle_rev を上げる。変更しないシーン・segment の id は維持する。
+
+## 変更してほしいこと
+
+### 1. 誤りの疑い：s4 / s4-2（04:18〜04:23）
+- 現在の字幕：「…パスワードの漏えい件数は年間約2億件です。」
+- 問題：出典が2019年のまま
+- 期待する変更：最新の公的統計に差し替え、注記・出典も更新
+- 確認条件：字幕・ナレーション・出典欄の年と数値が一致している
+
+### 2. わかりにくい：s3（02:15〜04:10）
+- 現在の字幕：「ただ、それ以上に効くのは、長さです。」ほか
+- 学習者の声（2件・要約）：理由の例がほしい／表が速くて読めない
+- 期待する変更：8文字と12文字の総当たり時間の比較を1枚追加。
+  表のシーンを2秒以上延ばす
+- 確認条件：比較の図があり、表が4秒以上表示される
+
+### 3. 翻訳：s5 / s5-3（05:48）※指摘は build 20261120-1
+- 現在の中国語字幕：「拥有的东西」
+- 期待する変更：自然な表現に修正（例：持有的设备）
+- 確認条件：zh-CN.json の該当IDのみ変更、reviewed=false
+
+## 変えないでほしい点（好評）
+- s5 05:12「使い回しが危ない理由」の図
+- 全体の長さ（約8分）を大きく変えない
+
+## 出力
+変更点の一覧（scene/segment id ごと）を changes.md として同梱する。</div>
+<p class="tiny muted" style="margin-top:8px">学習者IDや氏名はプロンプトに含めません。新しい版を取り込むと、この案件に「反映を確認」ボタンが出ます。</p></div></div>
+{% endblock %}

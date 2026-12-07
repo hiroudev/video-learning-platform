@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}{% block title %}改善案件 #{{ row.id }}{% endblock %}
+{% block main %}
+<nav class="breadcrumb"><a href="{{ url_for('voices.issues') }}">改善案件</a> › #{{ row.id }}</nav>
+<div class="page-head"><div><h1>{{ row.title_ja }}{% if row.subtitle_ja %} <span class="muted" style="font-size:.7em">{{ row.subtitle_ja }}</span>{% endif %}</h1>
+<p class="small muted">{{ row.video_id }} · 作成時の版 {{ row.base_build_id }} · 現在の版 {{ row.current_build }} · 作成 {{ row.created_by }} · 更新 {{ row.updated_by }} {{ row.updated_at[:16]|replace("T", " ") }}</p></div>
+<div class="row">{% if row.status == "done" %}<span class="badge badge-done">{{ issue_status[row.status] }}（{{ row.done_build_id }}）</span>{% endif %}
+{% if row.status == "requested" and row.current_build != row.base_build_id %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary btn-sm" name="action" value="confirm">新しい版で反映を確認した</button></form>{% endif %}</div></div>
+{% if row.status == "requested" and row.current_build != row.base_build_id %}<div class="notice-inline" style="margin-bottom:14px">{{ icon("info", "icon icon-sm") }}<span>依頼後に新しい版（{{ row.current_build }}）が取り込まれました。動画で確認条件を確かめてから「反映を確認した」を押してください。</span></div>{% endif %}
+<div class="issue-grid">
+<form method="post" class="stack" id="issue-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% for p in points %}<div class="panel" style="padding:16px 18px">
+<div class="row" style="justify-content:space-between;gap:8px"><div class="row" style="gap:8px"><b>{{ loop.index }}.</b><span class="kind-badge kind-{{ p.kind }}">{{ point_label(p) }}</span><span class="tiny muted">{{ point_place(p) }}</span></div>
+<label class="tiny muted row" style="gap:4px"><input type="checkbox" name="delete_{{ p.id }}" value="1">この項目を外す</label></div>
+{% if p.quote %}<p class="tiny muted" style="margin-top:6px">{% if p.lang == "zh-CN" %}中文字幕{% endif %}「{{ p.quote }}」{% if p.chapter_title %} · {{ p.chapter_title }}{% endif %}</p>{% endif %}
+<details style="margin-top:6px"><summary class="tiny">元の声 {{ sources[p.id]|length }}件</summary><ul class="tiny" style="margin:6px 0 0;padding-left:18px">{% for f in sources[p.id] %}<li>{{ f.body or "（本文なし）" }}{% set tags = f.tags|fromjson %}{% if tags %} [{% for tg in tags %}{{ t("fb.tag." ~ f.kind ~ "." ~ tg) }}{% if not loop.last %}・{% endif %}{% endfor %}]{% endif %} <span class="muted">— {{ f.learner_name }} · build {{ f.build_id }}</span></li>{% endfor %}</ul></details>
+<div class="form-grid" style="margin-top:10px;gap:8px 14px">
+<label class="field full small">種類<select name="topic_{{ p.id }}"><option value="content" {% if p.topic == "content" %}selected{% endif %}>内容（{{ "誤りの疑い" if p.kind == "wrong" else "わかりにくい" }}）</option><option value="translation" {% if p.topic == "translation" %}selected{% endif %}>翻訳（中国語訳だけ直す）</option></select></label>
+<label class="field full small">問題<textarea name="problem_{{ p.id }}" rows="2">{{ p.problem }}</textarea></label>
+<label class="field full small">期待する変更<textarea name="change_{{ p.id }}" rows="2" placeholder="例：8文字と12文字の総当たり時間の比較を1枚追加する">{{ p.change }}</textarea></label>
+<label class="field full small">確認条件<input type="text" name="check_{{ p.id }}" value="{{ p.check_text }}" placeholder="例：比較の図があり、表が4秒以上表示される"></label></div></div>
+{% else %}<p class="muted">項目がありません。「学習者の声」から追加してください。</p>{% endfor %}
+<div class="panel" style="padding:16px 18px"><label class="field small">補足（プロンプトの末尾に入ります）<textarea name="note" rows="3">{{ row.note }}</textarea></label>
+<div class="row" style="margin-top:10px;gap:10px">{% if row.status == "done" %}<span class="small nw">状態：{{ issue_status["done"] }}</span>{% else %}<label class="small row" style="gap:6px">状態<select name="status">{% for k, label in issue_status.items() if k != "done" %}<option value="{{ k }}" {% if row.status == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+<span class="spacer"></span><button class="btn btn-primary" name="action" value="save">保存してプロンプトを更新</button></div></div>
+</form>
+<div><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>修正依頼プロンプト</b><div class="row" style="gap:8px">
+<button type="button" class="btn btn-sm" data-copy="#prompt">{{ icon("copy", "icon icon-sm") }}コピー</button><a class="btn btn-sm" href="{{ url_for('voices.issue_prompt', issue_id=row.id) }}">.md で保存</a></div></div>
+<pre class="prompt-box" id="prompt">{{ prompt }}</pre>
+<p class="tiny muted" style="margin-top:8px">学習者の ID や氏名はプロンプトに入りません。渡したら状態を「依頼済み」にしてください。新しい版が取り込まれると、反映を確認するボタンが出ます。</p></div>
+</div>
+{% endblock %}

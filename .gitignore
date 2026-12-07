@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local settings and data (never commit real data)
+.env
+.env.*
+!.env.example
+data/
+media/
+inbox/
+*.db
+*.db-*
+*.sqlite3
+*.mp4
+*.webm
+*.vtt
+!tests/fixtures/**/*.vtt
+*.wav
+logs/
+
+# Generated videos and caches (tools/videos)
+build/

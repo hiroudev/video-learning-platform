@@ -1,0 +1,7 @@
+{% extends "_admin.html" %}{% block main %}
+<div class="page-head"><h1>動画</h1><div class="row"><input type="search" placeholder="タイトル・IDで絞り込み"><select><option>すべての公開状態</option><option>公開</option><option>下書き</option></select><select><option>すべてのシリーズ</option></select></div></div>
+<div class="table-wrap"><table><thead><tr><th>並び</th><th>動画</th><th>シリーズ / 回</th><th>尺</th><th>字幕</th><th>公開状態</th><th>最終更新</th><th></th></tr></thead><tbody>
+{% for v in avids %}<tr><td><span class="order-btns"><button aria-label="上へ">↑</button><button aria-label="下へ">↓</button></span></td>
+<td><div style="font-weight:600">{{ v.t }}</div><div class="tiny muted">{{ v.id }} · build {{ v.b }}</div></td><td>{{ v.s }}</td><td class="num">{{ v.d }}</td>
+<td>{{ v.cc|safe }}</td><td>{% if v.pub %}<span class="badge badge-done">公開</span>{% else %}<span class="badge badge-draft">下書き</span>{% endif %}</td><td class="num tiny">{{ v.u }}</td><td><a class="btn btn-sm" href="admin-edit.html">編集</a></td></tr>{% endfor %}
+</tbody></table></div>{% endblock %}

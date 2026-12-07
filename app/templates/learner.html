@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ t("acct.edit") if learner() else t("id.title") }}{% endblock %}
+{% block main %}{% set lr = learner() %}
+<form class="panel id-card stack" method="post" action="{{ url_for('public.learner') }}">
+<h1 style="font-size:22px">{{ t("acct.edit") if lr else t("id.title") }}</h1>
+<p class="small">{{ t("id.lead") }}</p>
+{% if lr %}<p class="small muted">{{ t("id.current", id=lr.id) }}</p>{% endif %}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ next }}">
+<div class="field"><label for="lid">{{ t("id.label") }}</label><input id="lid" name="learner_id" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="64" placeholder="{{ t('id.placeholder') }}" {% if errors.id %}aria-invalid="true" aria-describedby="lid-err"{% endif %} value="{{ request.form.learner_id|default(lr.id if lr else '') }}">
+{% if errors.id %}<span class="error-text" id="lid-err">{{ errors.id }}</span>{% endif %}</div>
+<div class="field"><label for="dn">{{ t("id.name") }}</label><input id="dn" name="display_name" type="text" required maxlength="40" autocomplete="name" placeholder="{{ t('id.name_placeholder') }}" {% if errors.name %}aria-invalid="true" aria-describedby="dn-err"{% endif %} value="{{ request.form.display_name|default(lr.name if lr else '') }}">
+{% if errors.name %}<span class="error-text" id="dn-err">{{ errors.name }}</span>{% endif %}</div>
+<button class="btn btn-primary" type="submit">{{ t("id.submit") }}</button>
+<a class="btn btn-ghost" href="{{ next }}">{{ t("id.skip") }}</a>
+<div class="callout">{{ t("id.note") }}</div>
+</form>
+{% endblock %}

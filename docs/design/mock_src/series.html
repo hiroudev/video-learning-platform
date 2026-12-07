@@ -1,0 +1,18 @@
+{% extends "_base.html" %}{% block main %}
+<nav class="breadcrumb"><a href="index.html">学習一覧</a> › セキュリティ基礎</nav>
+<section class="series-hero"><div class="stack">
+<div class="row" style="gap:6px"><span class="badge badge-series">シリーズ · 全8回</span></div>
+<h1>セキュリティ基礎 ― 毎日の業務で気をつけること</h1>
+<p>メール・パスワード・持ち出し・クラウド共有など、日々の業務で起きやすい事故を例に、なぜ危ないのか、どう防ぐのかを1回8分で学びます。</p>
+<div class="facts"><span>対象 <b>全社員（入社1〜3年目を想定）</b></span><span>合計 <b>62分</b></span><span>最終更新 <b>2026/11/28</b></span></div>
+<div><div class="row small" style="justify-content:space-between;max-width:420px"><span><b>2</b> / 8回 完了</span><span class="muted">25%</span></div><div class="bar" style="max-width:420px;margin-top:6px"><span style="width:25%"></span></div></div>
+<div class="row"><a class="btn btn-primary" href="watch.html">{{ icon("play","icon icon-sm") }}続きから：第3回</a><a class="btn" href="#materials">{{ icon("doc","icon icon-sm") }}補足教材（2）</a></div>
+</div>{{ thumb(T.sec) }}</section>
+<section class="section"><div class="section-head"><h2>各回</h2><span class="muted small">クリックで視聴</span></div>
+<div class="episodes">{% for e in eps %}<a class="episode" href="watch.html"><span class="no">{{ "%02d"|format(loop.index) }}</span><div class="ep-thumb">{{ thumb(T.sec) }}</div>
+<div><div class="ep-title">{{ e.t }}</div><div class="ep-sub">{{ e.s }}</div></div><span class="time">{{ e.d }}</span>
+<span class="state-cell">{% if e.st=="done" %}<span class="state is-done">{{ icon("check","icon icon-sm") }}完了</span>{% elif e.st=="prog" %}<span class="state is-progress">{{ icon("clock","icon icon-sm") }}視聴中 42%</span>{% elif e.st=="upd" %}<span class="badge badge-update">更新あり</span>{% else %}<span class="state">未視聴</span>{% endif %}</span></a>{% endfor %}</div></section>
+<section class="section" id="materials"><div class="section-head"><h2>補足教材</h2></div>
+<div class="material"><span class="doc">{{ icon("doc") }}</span><div style="flex:1"><div style="font-weight:600">チェックリスト：情報の持ち出し</div><div class="small muted">印刷して使える確認表（HTML）</div></div><a class="btn btn-sm" href="#">開く</a></div>
+<div class="material"><span class="doc">{{ icon("doc") }}</span><div style="flex:1"><div style="font-weight:600">用語集</div><div class="small muted">シリーズに出てくる用語の説明</div></div><a class="btn btn-sm" href="#">開く</a></div></section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{# the header search box shows this under itself while the learner types (static/js/search.js) #}
+{% if not q %}{% elif not results %}<div class="sg-none">{{ t("search.none") }}</div>
+{% else %}{% for r in results %}{% set v = r.video %}{% set h = r.hits[0] if r.hits else None %}
+<a class="sg-item" id="sg-{{ loop.index }}" role="option" aria-selected="false" href="{{ url_for('public.watch', video_id=v.id, t=h.start|round(1)) if h and not (q|lower in (loc(v, 'title') ~ ' ' ~ (loc(v, 'subtitle') or ''))|lower) else url_for('public.watch', video_id=v.id) }}">
+<img src="{{ poster_url(v) }}" alt="" width="96" height="54" loading="lazy">
+<span class="sg-body"><span class="sg-title">{{ highlight(loc(v, "title"), q)|ja }}{% if loc(v, "subtitle") %} {{ highlight(loc(v, "subtitle"), q)|ja }}{% endif %}</span>
+<span class="sg-meta">{% if r.series %}{{ (loc(r.series, "title"))|ja }} · {{ t("series.episode_no", n=v.episode_no) }}{% else %}{{ t("card.single") }}{% endif %}</span>
+{% if h %}<span class="sg-hit"><span class="ts">{{ fmt_time(h.start) }}</span> {{ highlight(h.text, q) }}</span>{% endif %}</span></a>
+{% endfor %}<a class="sg-all" id="sg-{{ results|length + 1 }}" role="option" aria-selected="false" href="{{ url_for('public.search', q=q) }}">{{ t("search.see_all", q=q, n=total) }}</a>{% endif %}

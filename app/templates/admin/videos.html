@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}{% block title %}動画{% endblock %}
+{% block main %}
+<div class="page-head"><h1>動画</h1>
+<form class="row" method="get"><input type="search" name="q" value="{{ q }}" placeholder="タイトル・IDで絞り込み" aria-label="絞り込み">
+<select name="status" aria-label="公開状態"><option value="">すべての公開状態</option><option value="1" {% if status == '1' %}selected{% endif %}>公開</option><option value="0" {% if status == '0' %}selected{% endif %}>下書き</option></select>
+<select name="series" aria-label="シリーズ"><option value="">すべてのシリーズ</option><option value="-" {% if series_id == '-' %}selected{% endif %}>（単発）</option>{% for s in series %}<option value="{{ s.id }}" {% if series_id == s.id %}selected{% endif %}>{{ s.title_ja }}</option>{% endfor %}</select>
+<button class="btn btn-sm">絞り込む</button></form></div>
+<div class="table-wrap"><table><thead><tr><th>並び</th><th>動画</th><th>シリーズ / 回</th><th>尺</th><th>字幕</th><th>公開状態</th><th>最終更新</th><th></th></tr></thead><tbody>
+{% for v in rows %}<tr>
+<td><span class="order-btns">{% for d, label in [("up", "↑"), ("down", "↓")] %}<form method="post" action="{{ url_for('admin.video_move', video_id=v.id) }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="dir" value="{{ d }}"><input type="hidden" name="next" value="{{ request.full_path }}"><button aria-label="{{ v.id }} を{{ '上' if d == 'up' else '下' }}へ">{{ label }}</button></form>{% endfor %}</span></td>
+<td><div style="font-weight:600">{{ v.title_ja }}{% if v.subtitle_ja %} <span class="muted" style="font-weight:400">{{ v.subtitle_ja }}</span>{% endif %}</div><div class="tiny muted">{{ v.id }} · build {{ v.build_id }} · rev {{ v.bundle_rev }}</div></td>
+<td>{% if v.series_id %}{{ v.series_title }} / {{ v.episode_no }}{% else %}（単発）{% endif %}</td><td class="num">{{ fmt_time(v.duration) }}</td>
+<td class="tiny">{% for tr in tracks.get(v.id, []) %}{{ "日" if tr.lang == "ja" else "中" }}{% if tr.machine_translated %}<span class="badge badge-update">機械翻訳</span>{% endif %} {% endfor %}{% if not v.has_transcript %}<span class="muted">字幕なし</span>{% endif %}</td>
+<td>{% if v.is_published %}<span class="badge badge-done">公開</span>{% else %}<span class="badge badge-draft">下書き</span>{% endif %}</td>
+<td class="num tiny">{{ v.updated_at[:16]|replace("T", " ") }}<br>{{ v.updated_by }}</td>
+<td><a class="btn btn-sm" href="{{ url_for('admin.video_edit', video_id=v.id) }}">編集</a></td></tr>{% else %}<tr><td colspan="8" class="muted">動画がありません。サーバで <code>python -m app ingest</code> を実行してください。</td></tr>{% endfor %}
+</tbody></table></div>{% endblock %}

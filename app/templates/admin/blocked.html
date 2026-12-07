@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}{% block title %}利用できません{% endblock %}
+{% block main %}<div class="panel" style="max-width:640px">
+<h1 style="font-size:22px">この接続からは管理画面を使えません</h1>
+{% if problem == "insecure" %}<p style="margin-top:12px">管理画面はパスワードを送るため、HTTPS か、サーバへの SSH ポート転送（127.0.0.1 からの接続）でだけ使えます。</p>
+<pre class="callout" style="margin-top:12px;overflow:auto">ssh -L 8000:127.0.0.1:8000 &lt;サーバ&gt;
+# その後ブラウザで http://127.0.0.1:8000/admin/ を開く</pre>
+{% else %}<p style="margin-top:12px">接続元のネットワークが、管理画面を許可しているネットワーク（VLP_ADMIN_ALLOWED_NETWORKS）に含まれていません。</p>{% endif %}
+</div>{% endblock %}

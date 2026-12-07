@@ -1,0 +1,21 @@
+{% extends "_admin.html" %}{% block main %}
+<div class="page-head"><div><h1>学習者の声</h1><p class="small muted">届いた声を確認し、改善案件にまとめるか、感謝として作成者に届けます</p></div>
+<div class="row"><select><option>すべての動画</option><option>セキュリティ基礎 第3回</option></select><select><option>未確認（5）</option><option>案件にした</option><option>見送り</option><option>すべて</option></select></div></div>
+<div class="chips" style="margin-bottom:14px"><a class="chip" aria-current="true" href="#">すべて</a><a class="chip" href="#">{{ icon("flag","icon icon-sm") }}間違いかも（1）</a><a class="chip" href="#">{{ icon("bulb","icon icon-sm") }}こうだと助かる（3）</a><a class="chip" href="#">{{ icon("heart","icon icon-sm") }}よかった（9）</a></div>
+<div class="table-wrap"><table><thead><tr><th style="width:28px"><input type="checkbox" aria-label="すべて選択"></th><th>種類</th><th>動画 · 場面</th><th>内容</th><th>送信時の版</th><th>受付</th><th></th></tr></thead><tbody>
+{% for k, kn, scene, quote, body, build, when, tags in [
+ ("wrong","間違いかも","04:18 · 使い回しが危ない理由","…パスワードの漏えい件数は年間約2億件です。","出典の年が2019年のままに見えます。最新の数字だと違うかもしれません。","20261128-1","12/05 · 内容","内容の誤り"),
+ ("better","こうだと助かる","02:24 · 強いパスワードの条件","ただ、それ以上に効くのは、長さです。","「長さが効く」理由をもう少し知りたいです。8文字と12文字で破られるまでの時間の例があると説明しやすいです。","20261128-1","12/06","具体例がほしい"),
+ ("better","こうだと助かる","02:19 · 強いパスワードの条件","よく言われるのは、記号や数字を混ぜることです。","ここが少し速くて、画面の表を読み切れませんでした。","20261128-1","12/04","速くて追いつけない"),
+ ("better","こうだと助かる","05:48 · 多要素認証はなぜ効くのか","知っているもの、持っているもの…","中国語字幕の「持っているもの」の訳が「拥有的东西」で少し不自然です。","20261120-1","11/30 · 中国語字幕",""),
+ ("good","よかった","05:12 · 使い回しが危ない理由","","図で、なぜ1か所の漏えいが全部に広がるのか一発でわかりました。","20261128-1","12/06 · 掲載可",""),
+] %}
+<tr><td><input type="checkbox" {% if k=="better" and loop.index<4 or k=="wrong" %}checked{% endif %} aria-label="選択"></td>
+<td><span class="kind-badge kind-{{ k }}">{{ kn }}</span>{% if tags %}<div class="tiny muted" style="margin-top:4px">{{ tags }}</div>{% endif %}</td>
+<td><div style="font-weight:600" class="small">セキュリティ基礎 第3回</div><div class="tiny muted">{{ scene }}</div>{% if quote %}<div class="tiny muted">「{{ quote }}」</div>{% endif %}</td>
+<td class="small" style="max-width:360px">{{ body }}</td><td class="tiny num">{{ build }}{% if build != "20261128-1" %}<div class="badge badge-update" style="margin-top:4px">現行と違う版</div>{% endif %}</td>
+<td class="tiny num">{{ when }}</td><td class="tiny">{% if k=="good" %}<button class="btn btn-sm">作成者に届ける</button>{% else %}<button class="btn btn-sm btn-ghost">見送り</button>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="row" style="margin-top:14px;gap:10px"><span class="small">3件を選択中</span><a class="btn btn-primary btn-sm" href="admin-issue.html">選んだ声から改善案件を作る</a><button class="btn btn-sm">既存の案件に追加</button>
+<span class="spacer"></span><span class="tiny muted">学習者IDは各行を開くと表示（管理者のみ）</span></div>
+{% endblock %}

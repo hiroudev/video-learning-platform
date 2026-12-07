@@ -1,0 +1,56 @@
+# nginx example. Replace learn.example.local / materials.example.local and paths.
+# The app runs under gunicorn on 127.0.0.1:8000 (see video-learning.service).
+
+upstream vlp_app { server 127.0.0.1:8000; }
+
+# --- learner site -----------------------------------------------------------
+server {
+    listen 80;
+    server_name learn.example.local;
+    # With HTTPS available: redirect everything and use the 443 block below.
+    # return 301 https://$host$request_uri;
+
+    client_max_body_size 20m;
+
+    # Admin pages are not served over plain HTTP: use HTTPS, or SSH port forwarding
+    # straight to 127.0.0.1:8000 (ssh -L 8000:127.0.0.1:8000 server).
+    location /admin/ { return 403; }
+
+    location / {
+        proxy_pass http://vlp_app;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+    }
+
+    # Media: the app checks visibility, then answers with X-Accel-Redirect to this location.
+    location /_protected_media/ {
+        internal;
+        alias /var/lib/video-learning/media/;
+        add_header Cache-Control "private, max-age=86400";
+        add_header X-Content-Type-Options nosniff;
+        types { video/mp4 mp4; image/jpeg jpg; text/vtt vtt; }
+    }
+}
+
+# server {
+#     listen 443 ssl;
+#     server_name learn.example.local;
+#     ssl_certificate     /etc/ssl/...;
+#     ssl_certificate_key /etc/ssl/...;
+#     (same locations as above, without the /admin/ block)
+# }
+
+# --- materials host (a different HOST NAME, never only a different port) ----
+# server {
+#     listen 80;            # 443 ssl when the main site uses HTTPS
+#     server_name materials.example.local;
+#     location /m/ {
+#         proxy_pass http://127.0.0.1:8001;   # gunicorn "app.wsgi:materials"
+#         proxy_set_header Host $host;
+#         proxy_set_header X-Forwarded-For $remote_addr;
+#         proxy_set_header X-Forwarded-Proto $scheme;
+#     }
+#     location / { return 404; }
+# }

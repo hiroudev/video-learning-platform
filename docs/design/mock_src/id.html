@@ -1,0 +1,8 @@
+{% extends "_base.html" %}{% block main %}
+<div class="panel id-card stack"><h1 style="font-size:22px">学習者IDを設定</h1>
+<p class="small">社員番号を入力すると、別の端末でも同じ進捗を見られます。</p>
+<div class="field"><label for="lid">学習者ID（社員番号）</label><input id="lid" type="text" autocomplete="off" placeholder="例: A12345"></div>
+<div class="field"><label for="dn">氏名</label><input id="dn" type="text" placeholder="例: 山田 太郎" required></div>
+<button class="btn btn-primary">このIDで学習する</button><a class="btn btn-ghost" href="index.html">IDなしで視聴する（進捗は保存されません）</a>
+<div class="callout">これは本人確認ではありません。進捗は自己学習の目安にだけ使われ、評価には使われません。保存するのは視聴位置と完了日時だけです。</div></div>
+{% endblock %}

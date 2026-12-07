@@ -1,0 +1,15 @@
+# /etc/systemd/system/video-learning.service
+[Unit]
+Description=Video learning platform (gunicorn)
+After=network.target
+
+[Service]
+User=vlp
+Group=vlp
+WorkingDirectory=/opt/video-learning-platform
+Environment=VLP_ENV_FILE=/etc/video-learning/env
+ExecStart=/opt/video-learning-platform/.venv/bin/gunicorn --workers 3 --threads 4 --bind 127.0.0.1:8000 app.wsgi:app
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

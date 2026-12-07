@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}{% block title %}取り込み結果{% endblock %}
+{% block main %}
+<div class="page-head"><div><h1>取り込み結果</h1><p class="small muted">サーバで <code>python -m app ingest &lt;受け入れフォルダ&gt;</code> を実行した結果です（新しい順に200件）。</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>日時（UTC）</th><th>動画</th><th>build / rev</th><th>結果</th><th>内容</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="num">{{ r.started_at[:16]|replace("T", " ") }}</td><td>{% if r.video_id %}<a href="{{ url_for('admin.video_edit', video_id=r.video_id) }}">{{ r.video_id }}</a>{% else %}<span class="tiny">{{ r.bundle_path }}</span>{% endif %}</td>
+<td class="num tiny">{{ r.build_id or "-" }} / {{ r.bundle_rev or "-" }}</td>
+<td>{% if r.status == "ok" %}<span class="status-ok">✓ 登録</span>{% elif r.status == "skipped" %}<span class="muted">― 変更なし</span>{% elif r.status == "running" %}<span class="muted">実行中</span>{% else %}<span class="status-error">✕ エラー</span>{% endif %}</td>
+<td class="small">{{ r.message }}</td></tr>{% else %}<tr><td colspan="5" class="muted">まだ取り込みは行われていません。</td></tr>{% endfor %}
+</tbody></table></div>{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "_base.html" %}{% block main %}
+<div class="page-head"><div><h1>学習一覧</h1><p class="muted small">シリーズは回の順に、単発は1本で完結します</p></div></div>
+<section aria-labelledby="resume-h"><h2 id="resume-h" class="sr-only">続きから学ぶ</h2>
+<div class="resume"><div class="resume-thumb">{{ thumb(T.sec) }}</div>
+<div class="resume-body"><div class="tiny muted">続きから学ぶ · セキュリティ基礎 第3回</div><div style="font-weight:700">パスワードと多要素認証の考え方</div>
+<div class="bar"><span style="width:42%"></span></div><div class="tiny muted" style="margin-top:4px">03:24 まで視聴 · 残り 4分</div></div>
+<a class="btn btn-primary" href="watch.html">{{ icon("play","icon icon-sm") }}続きから再生</a></div></section>
+<section class="section"><div class="section-head"><div class="chips" role="group" aria-label="絞り込み"><a class="chip" href="#" aria-current="true">すべて</a><a class="chip" href="#">シリーズ</a><a class="chip" href="#">単発</a></div>
+<label class="small muted">並び順 <select><option>おすすめ順</option><option>新しい順</option></select></label></div>
+<div class="grid">
+{% for c in cards %}<a class="card" href="{{ c.href }}">{{ thumb(c.t, c.count, c.dur) }}<div class="card-body">
+<div class="row" style="gap:6px">{% if c.count %}<span class="badge badge-series">シリーズ</span>{% else %}<span class="badge">単発</span>{% endif %}{% if c.upd %}<span class="badge badge-update">更新あり</span>{% endif %}</div>
+<div class="card-title">{{ c.title }}</div><div class="card-meta">対象: {{ c.aud }}</div>
+<div class="card-foot">{% if c.state == "done" %}<span class="state is-done">{{ icon("check","icon icon-sm") }}完了</span><div class="bar is-done"><span style="width:100%"></span></div>
+{% elif c.p %}<span>{{ c.ptext }}</span><div class="bar"><span style="width:{{ c.p }}%"></span></div>{% else %}<span>未視聴 · {{ c.total }}</span>{% endif %}</div></div></a>
+{% endfor %}</div></section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{# compact cards for the wide design #}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import thumb, vtitle with context %}
+{% macro meta_line(c) -%}
+{% if c.kind == "series" %}<span class="nw">{{ t("card.series") }}</span><span class="nw">{{ t("card.episodes", n=c.count) }}</span><span class="nw">{{ t("card.minutes", m=c.minutes) }}</span>
+{%- else %}<span class="nw">{{ t("card.single") }}</span><span class="nw">{{ fmt_time(c.video.duration) }}</span>{% endif %}
+{%- endmacro %}
+{% macro progress(c) -%}
+{% if c.kind == "series" %}
+{% if c.done and c.done == c.published %}<div class="wc-prog is-done"><div class="bar is-done"><span style="width:100%"></span></div><span>{{ icon("check", "icon icon-sm") }}{{ t("card.done") }}</span></div>
+{% elif c.started %}<div class="wc-prog"><div class="bar"><span style="width:{{ (c.ratio * 100)|round|int }}%"></span></div><span>{{ t("card.series_done", d=c.done, n=c.published) }}</span></div>{% endif %}
+{% else %}{% set st = c.state %}
+{% if st.state == "done" %}<div class="wc-prog is-done"><div class="bar is-done"><span style="width:100%"></span></div><span>{{ icon("check", "icon icon-sm") }}{{ t("card.done") }}</span></div>
+{% elif st.state == "progress" %}<div class="wc-prog"><div class="bar"><span style="width:{{ (st.ratio * 100)|round|int }}%"></span></div><span>{{ (st.ratio * 100)|round|int }}%</span></div>{% endif %}
+{% endif %}
+{%- endmacro %}
+{% macro card(c) -%}
+{% if c.kind == "series" %}{% set s = c.series %}{% set href = url_for('public.series', series_id=s.id) %}{% set first = c.first %}{% set title = (loc(s, "title"))|ja %}{% set aud = loc(s, "audience") or loc(c.first, "audience") %}{% set upd = c.updated %}
+{% else %}{% set href = url_for('public.watch', video_id=c.video.id) %}{% set first = c.video %}{% set title = vtitle(c.video) %}{% set aud = loc(c.video, "audience") %}{% set upd = c.state.updated %}{% endif %}
+<a class="wcard" href="{{ href }}"><div class="wcard-thumb">{{ thumb(first) }}{% if upd %}<span class="wcard-flag">{{ t("card.updated") }}</span>{% endif %}</div>
+<div class="wcard-body"><div class="wcard-title">{{ title }}</div>
+{% if aud %}<div class="wcard-aud">{{ t("card.audience", a=aud) }}</div>{% endif %}
+<div class="wcard-meta">{{ meta_line(c) }}</div>{{ progress(c) }}</div></a>
+{%- endmacro %}
+
+{% macro hcard(c, why_audience="", why_reason="") -%}
+{# horizontal card: picture on the left, why and what on the right #}
+{% if c.kind == "series" %}{% set s = c.series %}{% set href = url_for('public.series', series_id=s.id) %}{% set first = c.first %}{% set title = (loc(s, "title"))|ja %}{% set aud = loc(s, "audience") or loc(c.first, "audience") %}
+{% else %}{% set href = url_for('public.watch', video_id=c.video.id) %}{% set first = c.video %}{% set title = vtitle(c.video) %}{% set aud = loc(c.video, "audience") %}{% endif %}
+<a class="whcard" href="{{ href }}"><div class="whcard-thumb">{{ thumb(first) }}</div>
+<div class="whcard-body">{% if why_audience or why_reason %}<div class="w-why">{% if why_audience %}<b>{{ why_audience }}</b>{% endif %}{% if why_reason %}<span>{{ why_reason }}</span>{% endif %}</div>{% endif %}
+<div class="wcard-title">{{ title }}</div>
+{% if aud %}<div class="wcard-aud">{{ t("card.audience", a=aud) }}</div>{% endif %}
+<div class="wcard-meta">{{ meta_line(c) }}</div>{{ progress(c) }}</div></a>
+{%- endmacro %}

@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}{% block title %}サイト設定{% endblock %}
+{% block main %}
+<div class="page-head"><div><h1>サイト設定</h1><p class="small muted">サービス名とアイコンは、学習者の画面と管理画面のヘッダー、ブラウザのタブに出ます。</p></div></div>
+<div class="panel" style="margin-bottom:20px"><div class="tiny muted" style="margin-bottom:8px">いまの表示</div>
+<div class="site-preview"><span class="brand"><img class="brand-icon" src="{{ brand_icon() }}" alt=""><span>{{ site_name() }} <small>{{ values.tagline_ja or t("site.tagline") }}</small></span></span>
+<span class="brand" lang="zh-CN"><img class="brand-icon" src="{{ brand_icon() }}" alt=""><span>{{ site_name()|ja }} <small>{{ values.tagline_zh or "内部视频学习" }}</small></span></span></div>
+{% if updated %}<p class="tiny muted" style="margin-top:10px">最終更新 {{ updated.updated_by or "—" }} · {{ updated.updated_at[:16]|replace("T", " ") }}</p>{% endif %}</div>
+<form method="post" class="panel" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-grid">
+<fieldset class="field full" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:14px;margin-bottom:6px">学習者画面のデザイン</legend>
+<span class="hint">いつでも切り替えられます。学習記録やおすすめなどのデータはどちらでも同じです</span>
+<div class="row" style="gap:20px;margin-top:6px">{% for d, label, hint in [("classic", "標準", "これまでのデザイン（幅 1200px）"), ("wide", "ワイド", "画面の横幅を使う新しいデザイン")] %}
+<label class="row nw" style="gap:6px;font-weight:400"><input type="radio" name="design" value="{{ d }}" {% if site_design == d %}checked{% endif %}><b>{{ label }}</b><span class="muted small">{{ hint }}</span></label>{% endfor %}</div>
+<span class="hint" style="margin-top:6px">切り替える前に確かめるには、学習者画面の URL の末尾に <code>?design=wide</code>（標準は <code>?design=classic</code>）を付けて開きます。そのブラウザだけで 30 日間その表示になり、<code>?design=default</code> で元に戻ります。</span></fieldset>
+<div class="field full"><label for="name">サービス名</label><span class="hint">日本語・中国語の画面で共通です。{{ name_max }}文字まで</span><input id="name" name="name" type="text" required maxlength="{{ name_max }}" value="{{ values.name or default_name }}"></div>
+<div class="field"><label for="tagline_ja">サービス名の横の説明（日本語）</label><span class="hint">空欄なら「社内動画学習」。{{ tagline_max }}文字まで</span><input id="tagline_ja" name="tagline_ja" type="text" maxlength="{{ tagline_max }}" value="{{ values.tagline_ja or '' }}"></div>
+<div class="field"><label for="tagline_zh">サービス名の横の説明（简体中文）</label><span class="hint">空欄なら「内部视频学习」</span><input id="tagline_zh" name="tagline_zh" type="text" lang="zh-CN" maxlength="{{ tagline_max }}" value="{{ values.tagline_zh or '' }}"></div>
+<div class="field full"><label for="intro_video">紹介動画</label><span class="hint">学習者向けの「はじめての方へ」ページと、はじめの一歩のリストに出ます。公開中の動画を選んでください</span>
+<select id="intro_video" name="intro_video"><option value="">なし</option>{% for v in videos %}<option value="{{ v.id }}" {% if values.intro_video == v.id %}selected{% endif %}>{% if v.series_title %}{{ v.series_title }} · {% endif %}{{ v.title_ja }}{% if v.subtitle_ja %} {{ v.subtitle_ja }}{% endif %}{% if not v.is_published %}（非公開）{% endif %}</option>{% endfor %}</select></div>
+<div class="field full"><label for="guide_video">使い方の動画</label><span class="hint">「はじめての方へ」ページから案内します。公開中の動画を選んでください</span>
+<select id="guide_video" name="guide_video"><option value="">なし</option>{% for v in videos %}<option value="{{ v.id }}" {% if values.guide_video == v.id %}selected{% endif %}>{% if v.series_title %}{{ v.series_title }} · {% endif %}{{ v.title_ja }}{% if v.subtitle_ja %} {{ v.subtitle_ja }}{% endif %}{% if not v.is_published %}（非公開）{% endif %}</option>{% endfor %}</select></div>
+<div class="field full"><label for="icon">アイコン画像</label><span class="hint">PNG・JPEG・WebP、1MB まで。正方形で 128×128 ピクセル以上がきれいに出ます。選ばなければ今のままです</span><input id="icon" name="icon" type="file" accept="image/png,image/jpeg,image/webp">
+{% if site_icon() %}<label class="small row" style="gap:6px;margin-top:8px"><input type="checkbox" name="icon_reset" value="1">標準のアイコンに戻す</label>{% endif %}</div>
+</div>
+<div class="row" style="margin-top:16px"><span class="spacer"></span><button class="btn btn-primary">保存</button></div>
+</form>
+{% endblock %}

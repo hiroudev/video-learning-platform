@@ -1,0 +1,6 @@
+{% extends "_admin.html" %}{% block main %}
+<div class="page-head"><div><h1>おすすめ（まず見てほしい）</h1><p class="small muted">トップの「まず見てほしい」に最大3件。対象・時期・理由を添えます</p></div><button class="btn btn-primary btn-sm">追加</button></div>
+<div class="table-wrap"><table><thead><tr><th>並び</th><th>動画・シリーズ</th><th>対象と時期</th><th>理由（学習者に表示）</th><th>表示期間</th><th></th></tr></thead><tbody>
+<tr><td><span class="order-btns"><button>↑</button><button>↓</button></span></td><td class="small"><b>セキュリティ基礎</b>（シリーズ）</td><td class="small">全社員 · 12月中に</td><td class="small">年末年始は不審メールが増えます。第5回までをおすすめします。</td><td class="tiny num">〜12/31</td><td><button class="btn btn-sm">編集</button></td></tr>
+<tr><td><span class="order-btns"><button>↑</button><button>↓</button></span></td><td class="small"><b>社内システムの全体像</b>（単発）</td><td class="small">新入社員・異動者 · 着任1か月以内に</td><td class="small">社内システムの呼び名と役割を最初に押さえると、以降の研修が楽になります。</td><td class="tiny num">常時</td><td><button class="btn btn-sm">編集</button></td></tr>
+</tbody></table></div>{% endblock %}

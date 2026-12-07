@@ -1,0 +1,6 @@
+{% extends "_base.html" %}{% block main %}
+<div class="page-head"><div><h1>「<mark>多要素認証</mark>」の検索結果</h1><p class="muted small">3件の動画 · タイトル・概要・字幕から探しています</p></div></div>
+{% for r in results %}<div class="result">{{ thumb(r.t,"",r.d) }}<div><div class="row" style="gap:6px"><span class="badge badge-series">{{ r.series }}</span></div>
+<a href="watch.html" style="font-weight:700;font-size:17px;color:var(--text);text-decoration:none">{{ r.title|safe }}</a><p class="small muted" style="margin-top:4px">{{ r.sum|safe }}</p>
+{% if r.hits %}<div class="hits"><span class="tiny muted">字幕の一致（{{ r.n }}件）</span>{% for h in r.hits %}<a class="hit" href="watch.html"><span class="ts">{{ h[0] }}</span><span>{{ h[1]|safe }}</span></a>{% endfor %}{% if r.n > r.hits|length %}<a class="tiny" href="#">ほかの一致箇所を表示</a>{% endif %}</div>{% endif %}</div></div>{% endfor %}
+{% endblock %}
